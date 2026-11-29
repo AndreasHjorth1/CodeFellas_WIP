@@ -42,7 +42,7 @@ namespace Prosjekt.Utils
                 var isFeature = doc.RootElement.TryGetProperty("type", out var type)
                     && type.GetString() == "Feature";
 
-                // Feature må leses som IFeature, ellers feiler biblioteket
+                /// Feature må leses som IFeature, ellers feiler biblioteket
                 return isFeature
                     ? doc.RootElement.Deserialize<IFeature>(Options)?.Geometry
                     : doc.RootElement.Deserialize<Geometry>(Options);

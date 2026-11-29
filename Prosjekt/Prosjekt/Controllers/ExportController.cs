@@ -145,9 +145,6 @@ namespace Prosjekt.Controllers
             return File(GeoJson.ToBytes(collection), GeoJson.ContentType, $"{NeedFileName(onlyOpen)}.geojson");
         }
 
-        /// <summary>
-        /// Alle ressurser, eller bare de som er tilgjengelige. Sortert etter Id.
-        /// </summary>
         private async Task<List<Resource>> RetrieveResources(bool onlyAvailable)
         {
             var all = await _resourceRepo.GetAllAsync();
@@ -157,9 +154,6 @@ namespace Prosjekt.Controllers
                 .ToList();
         }
 
-        /// <summary>
-        /// Alle behov, eller bare de som ikke er løst ennå. Sortert etter Id.
-        /// </summary>
         private async Task<List<Need>> RetrieveNeeds(bool onlyOpen)
         {
             var all = await _needRepo.GetAllAsync();
@@ -178,9 +172,6 @@ namespace Prosjekt.Controllers
         private static string WithDate(string name) =>
             $"{name}_{NorwegianTime.FromUtc(DateTime.UtcNow):yyyy-MM-dd}";
 
-        /// <summary>
-        /// Category lagres som "Vehicle", "Tool" osv. Eksporten viser norsk navn.
-        /// </summary>
         private static string TranslateCategory(string category) => category switch
         {
             nameof(ResourceViewModel.ResourceType.Provision) => "Provisjon",
@@ -191,9 +182,6 @@ namespace Prosjekt.Controllers
             _ => "Annet"
         };
 
-        /// <summary>
-        /// Category lagres som "Food", "Medicine" osv. Eksporten viser samme norske navn som skjemaet.
-        /// </summary>
         private static string TranslateNeedType(string category) => category switch
         {
             nameof(NeedViewModel.NeedType.Food) => "Mat/Vann",

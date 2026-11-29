@@ -14,9 +14,6 @@ var prosjekt = builder.AddDockerfile(
         port: 5027,
         targetPort: 8080)
     .WithReference(Mapdb)
-    /// <summary>
-    /// Seeder testbrukere og testdata ved lokal kjøring via Aspire
-    /// </summary>
     .WithEnvironment("SeedDemoData", "true");
 
 /// <summary>
@@ -38,9 +35,6 @@ if (File.Exists(Path.Combine(sertifikatMappe, "prosjekt.pfx")))
             targetPort: 8443)
         .WithBindMount(sertifikatMappe, "/https", isReadOnly: true)
         .WithEnvironment("ASPNETCORE_HTTPS_PORTS", "8443")
-        /// <summary>
-        /// Porten UseHttpsRedirection sender nettleseren til, sett utenfra containeren
-        /// </summary>
         .WithEnvironment("ASPNETCORE_HTTPS_PORT", "5028")
         .WithEnvironment("Kestrel__Certificates__Default__Path", "/https/prosjekt.pfx")
         .WithEnvironment("Kestrel__Certificates__Default__Password", sertifikatPassord);

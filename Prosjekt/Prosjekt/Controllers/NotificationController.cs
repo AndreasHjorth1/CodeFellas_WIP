@@ -28,7 +28,7 @@ namespace Prosjekt.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
             var notifications = (await _repo.GetByUserAsync(userId)).ToList();
 
-            // Husker hvilke som var uleste før de markeres, ellers vises alle som lest på siden
+            /// Husker hvilke som var uleste før de markeres, ellers vises alle som lest på siden
             var unreadIds = notifications.Where(n => !n.IsRead).Select(n => n.Id).ToHashSet();
 
             if (unreadIds.Count > 0)

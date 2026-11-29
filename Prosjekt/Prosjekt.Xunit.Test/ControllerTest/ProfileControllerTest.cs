@@ -43,7 +43,9 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Equal("98765432", model.PhoneNumber);
         }
 
+        /// <summary>
         /// Sikkerhet: navn og e-post sendt inn i skjemaet skal ikke brukes, de hentes fra databasen
+        /// </summary>
         [Fact]
         public async Task UpdatePhoneNumber_InvalidModel_KeepsNameAndEmailFromDatabase()
         {

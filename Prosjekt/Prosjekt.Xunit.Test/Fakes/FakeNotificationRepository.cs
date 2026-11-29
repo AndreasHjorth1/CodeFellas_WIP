@@ -5,9 +5,6 @@ namespace Prosjekt.Xunit.Test.Fakes
 {
     public class FakeNotificationRepository : INotificationRepository
     {
-        /// <summary>
-        /// Varslene som er lagret, så testene kan sjekke dem.
-        /// </summary>
         public List<Notification> Notifications { get; } = new();
 
         public Task<IEnumerable<Notification>> GetByUserAsync(string userId)

@@ -152,9 +152,6 @@ namespace Prosjekt.Controllers
         {
             var resourceViewModels = await ToOverviewViewModelsAsync(await GetVisibleResourcesAsync());
 
-            /// <summary>
-            /// Admin og koordinator har en egen side med tabell og kart, andre får sidene med sine egne ressurser
-            /// </summary>
             var viewName = CanSeeAllResources() ? "AdminOverview" : "Overview";
             return View(viewName, resourceViewModels);
         }
@@ -175,7 +172,6 @@ namespace Prosjekt.Controllers
             var resources = resourceEntities.ToList();
             var allocations = (await _allocationRepo.GetAllAsync()).ToList();
 
-            /// Eierens navn vises bare for admin og koordinator
             var ownerNames = CanSeeAllResources()
                 ? await _userRepo.GetFullNamesAsync(resources.Select(r => r.UserId))
                 : new Dictionary<string, string>();
@@ -252,9 +248,6 @@ namespace Prosjekt.Controllers
             return View(viewModel);
         }
 
-        /// <summary>
-        /// Hvor mange av ressursen som er tildelt behov nå.
-        /// </summary>
         private async Task<int> GetAllocatedAsync(int resourceId)
         {
             return (await _allocationRepo.GetAllAsync())
@@ -358,7 +351,7 @@ namespace Prosjekt.Controllers
         }
 
         /// <summary>
-        /// Sletter ressursen og tildelingene, siden de ikke slettes automatisk.
+        /// Sletter ressursen og tildelingene, og oppdaterer behovene som mistet den.
         /// </summary>
         [HttpPost]
         public async Task<IActionResult> Delete(int id)

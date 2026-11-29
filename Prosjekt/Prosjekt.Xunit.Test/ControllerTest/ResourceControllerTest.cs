@@ -52,7 +52,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             };
         }
 
-        /// Admin og koordinator ser hvem som eier ressursen
         [Fact]
         public async Task Overview_Coordinator_SeesOwnerName()
         {
@@ -68,7 +67,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Equal("Kari Nordmann", Assert.Single(resources).OwnerName);
         }
 
-        /// Sikkerhet: vanlige brukere skal ikke få navn på andre brukere
         [Fact]
         public async Task Overview_RegularUser_DoesNotGetOwnerName()
         {
@@ -87,7 +85,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Delete_Coordinator_OtherUsersResource_ReturnsForbidAndKeepsResource()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -99,10 +96,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             });
             var controller = CreateController(repo, isCoordinator: true);
 
-            // Act
             var result = await controller.Delete(1);
 
-            // Assert
             Assert.IsType<ForbidResult>(result);
             Assert.Single(repo.Resources);
         }
@@ -110,7 +105,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Delete_Coordinator_OwnResource_RemovesResource()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -122,10 +116,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             });
             var controller = CreateController(repo, isCoordinator: true);
 
-            // Act
             var result = await controller.Delete(1);
 
-            // Assert
             Assert.IsType<RedirectToActionResult>(result);
             Assert.Empty(repo.Resources);
         }
@@ -133,7 +125,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Delete_RegularUser_OwnResource_RemovesResource()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -145,10 +136,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             });
             var controller = CreateController(repo);
 
-            // Act
             var result = await controller.Delete(1);
 
-            // Assert
             Assert.IsType<RedirectToActionResult>(result);
             Assert.Empty(repo.Resources);
         }
@@ -156,7 +145,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Overview_Coordinator_SeesAllResources()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -176,10 +164,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             });
             var controller = CreateController(repo, isCoordinator: true);
 
-            // Act
             var result = await controller.Overview();
 
-            // Assert
             var view = Assert.IsType<ViewResult>(result);
             var resources = Assert.IsAssignableFrom<IEnumerable<ResourceViewModel>>(view.Model);
             Assert.Equal(2, resources.Count());
@@ -188,14 +174,11 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public void Index_ReturnsViewWithCreatorModel()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = new ResourceController(repo, new FakeAllocationRepository(), new FakeUserRepository(), new FakeNeedRepository(), new FakeNotificationRepository());
 
-            // Act
             var result = controller.Index();
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             var model = Assert.IsType<ResourceCreatorViewModel>(viewResult.Model);
             Assert.Empty(model.ResourceList);
@@ -204,7 +187,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Create_InvalidModelState_ReturnsIndexView()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = new ResourceController(repo, new FakeAllocationRepository(), new FakeUserRepository(), new FakeNeedRepository(), new FakeNotificationRepository());
             controller.ModelState.AddModelError("Latitude", "Required");
@@ -217,10 +199,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 }
             };
 
-            // Act
             var result = await controller.Create(model);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.Equal("Index", viewResult.ViewName);
             Assert.Empty(repo.Resources);
@@ -229,7 +209,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Create_EmptyList_ReturnsIndexViewWithError()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = new ResourceController(repo, new FakeAllocationRepository(), new FakeUserRepository(), new FakeNeedRepository(), new FakeNotificationRepository());
 
@@ -240,10 +219,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Longitude = 7.9956
             };
 
-            // Act
             var result = await controller.Create(model);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.Equal("Index", viewResult.ViewName);
             Assert.False(controller.ModelState.IsValid);
@@ -253,7 +230,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Create_InvalidCoordinates_ReturnsIndexViewWithError()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = new ResourceController(repo, new FakeAllocationRepository(), new FakeUserRepository(), new FakeNeedRepository(), new FakeNotificationRepository());
 
@@ -267,10 +243,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Longitude = 10
             };
 
-            // Act
             var result = await controller.Create(model);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.Equal("Index", viewResult.ViewName);
             Assert.False(controller.ModelState.IsValid);
@@ -280,7 +254,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Create_ValidModel_SavesResourceAndReturnsCreateView()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = CreateController(repo);
 
@@ -294,10 +267,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Longitude = 7.9956
             };
 
-            // Act
             var result = await controller.Create(model);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.Equal("Create", viewResult.ViewName);
 
@@ -310,7 +281,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Create_RowMissingDates_ReturnsViewWithErrorAndSavesNothing()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = CreateController(repo);
 
@@ -325,10 +295,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Longitude = 7.9956
             };
 
-            // Act
             var result = await controller.Create(model);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.Equal("Index", viewResult.ViewName);
             Assert.False(controller.ModelState.IsValid);
@@ -338,16 +306,13 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Overview_ReturnsViewWithAllResources()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Coords = new Coordinates(58.1467, 7.9956) });
             repo.Resources.Add(new Resource { Id = 2, Name = "Båt", Coords = new Coordinates(58.1467, 7.9956) });
             var controller = CreateController(repo, isAdmin: true);
 
-            // Act
             var result = await controller.Overview();
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             var model = Assert.IsType<List<ResourceViewModel>>(viewResult.Model);
             Assert.Equal(2, model.Count);
@@ -358,29 +323,23 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Get_UnknownId_ReturnsNotFound()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = new ResourceController(repo, new FakeAllocationRepository(), new FakeUserRepository(), new FakeNeedRepository(), new FakeNotificationRepository());
 
-            // Act
             var result = await controller.Edit(99);
 
-            // Assert
             Assert.IsType<NotFoundResult>(result);
         }
 
         [Fact]
         public async Task Edit_Get_ExistingId_ReturnsViewWithResource()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Coords = new Coordinates(58.1467, 7.9956) });
             var controller = CreateController(repo, isAdmin: true);
 
-            // Act
             var result = await controller.Edit(1);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             var model = Assert.IsType<ResourceViewModel>(viewResult.Model);
             Assert.Equal(1, model.Id);
@@ -391,30 +350,24 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Post_IdMismatch_ReturnsBadRequest()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = new ResourceController(repo, new FakeAllocationRepository(), new FakeUserRepository(), new FakeNeedRepository(), new FakeNotificationRepository());
             var model = new ResourceViewModel { Id = 2, Name = "Aggregat", Latitude = 58.1467, Longitude = 7.9956 };
 
-            // Act
             var result = await controller.Edit(1, model);
 
-            // Assert
             Assert.IsType<BadRequestResult>(result);
         }
 
         [Fact]
         public async Task Edit_Post_MissingCoordinates_ReturnsViewWithError()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = new ResourceController(repo, new FakeAllocationRepository(), new FakeUserRepository(), new FakeNeedRepository(), new FakeNotificationRepository());
             var model = new ResourceViewModel { Id = 1, Name = "Aggregat" };
 
-            // Act
             var result = await controller.Edit(1, model);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.Same(model, viewResult.Model);
             Assert.False(controller.ModelState.IsValid);
@@ -423,22 +376,18 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Post_UnknownId_ReturnsNotFound()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = new ResourceController(repo, new FakeAllocationRepository(), new FakeUserRepository(), new FakeNeedRepository(), new FakeNotificationRepository());
             var model = new ResourceViewModel { Id = 99, Name = "Aggregat", Latitude = 58.1467, Longitude = 7.9956, AvailableFrom = new DateTime(2026, 12, 1, 8, 0, 0), AvailableTo = new DateTime(2026, 12, 3, 16, 0, 0) };
 
-            // Act
             var result = await controller.Edit(99, model);
 
-            // Assert
             Assert.IsType<NotFoundResult>(result);
         }
 
         [Fact]
         public async Task Edit_Post_ValidModel_UpdatesResourceAndRedirects()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Coords = new Coordinates(58.1467, 7.9956) });
             var controller = CreateController(repo, isAdmin: true);
@@ -454,10 +403,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 AvailableTo = new DateTime(2026, 12, 3, 16, 0, 0)
             };
 
-            // Act
             var result = await controller.Edit(1, model);
 
-            // Assert
             var redirect = Assert.IsType<RedirectToActionResult>(result);
             Assert.Equal("Overview", redirect.ActionName);
 
@@ -471,7 +418,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Post_QuantityBelowAllocated_ReturnsViewWithErrorAndKeepsQuantity()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Quantity = 2, IsAvailable = false, Coords = new Coordinates(58.1467, 7.9956) });
             var allocations = new FakeAllocationRepository();
@@ -489,10 +435,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 AvailableTo = new DateTime(2026, 12, 3, 16, 0, 0)
             };
 
-            // Act
             var result = await controller.Edit(1, model);
 
-            // Assert
             var view = Assert.IsType<ViewResult>(result);
             Assert.Equal(2, Assert.IsType<ResourceViewModel>(view.Model).Allocated);
             Assert.True(controller.ModelState.ContainsKey(nameof(ResourceViewModel.Quantity)));
@@ -502,11 +446,10 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         }
 
         [Theory]
-        [InlineData(2, false)] // Alt er tildelt: ikke ledig selv om det er krysset av
-        [InlineData(3, true)]  // Én er ledig
+        [InlineData(2, false)]
+        [InlineData(3, true)]
         public async Task Edit_Post_WithAllocations_AvailabilityFollowsWhatIsLeft(int quantity, bool expectedAvailable)
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Quantity = 2, IsAvailable = false, Coords = new Coordinates(58.1467, 7.9956) });
             var allocations = new FakeAllocationRepository();
@@ -524,10 +467,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 AvailableTo = new DateTime(2026, 12, 3, 16, 0, 0)
             };
 
-            // Act
             var result = await controller.Edit(1, model);
 
-            // Assert
             Assert.IsType<RedirectToActionResult>(result);
             var resource = Assert.Single(repo.Resources);
             Assert.Equal(quantity, resource.Quantity);
@@ -537,15 +478,12 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Delete_RemovesResourceAndRedirectsToOverview()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Coords = new Coordinates(58.1467, 7.9956) });
             var controller = CreateController(repo, isAdmin: true);
 
-            // Act
             var result = await controller.Delete(1);
 
-            // Assert
             var redirect = Assert.IsType<RedirectToActionResult>(result);
             Assert.Equal("Overview", redirect.ActionName);
             Assert.Empty(repo.Resources);
@@ -554,7 +492,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Delete_LastAllocatedResource_SetsNeedToUnderReviewAndNotifiesReporter()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource { Id = 1, Name = "Aggregat", UserId = "user-1", Coords = new Coordinates(58.1467, 7.9956) });
             var needs = new FakeNeedRepository();
@@ -564,10 +501,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             var notifications = new FakeNotificationRepository();
             var controller = CreateController(repo, allocations: allocations, needs: needs, notifications: notifications);
 
-            // Act
             await controller.Delete(1);
 
-            // Assert
             Assert.Empty(await allocations.GetAllAsync());
             Assert.Equal(EntryStatus.UnderReview, needs.Needs.Single().Status);
             var varsel = Assert.Single(notifications.Notifications);
@@ -577,7 +512,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Delete_ResourceWhenNeedHasOtherAllocations_KeepsNeedAssigned()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource { Id = 1, Name = "Aggregat", UserId = "user-1", Coords = new Coordinates(58.1467, 7.9956) });
             repo.Resources.Add(new Resource { Id = 2, Name = "Kabel", UserId = "user-2", Coords = new Coordinates(58.1467, 7.9956) });
@@ -589,10 +523,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             var notifications = new FakeNotificationRepository();
             var controller = CreateController(repo, allocations: allocations, needs: needs, notifications: notifications);
 
-            // Act
             await controller.Delete(1);
 
-            // Assert
             Assert.Single(await allocations.GetAllAsync());
             Assert.Equal(EntryStatus.Assigned, needs.Needs.Single().Status);
             Assert.Single(notifications.Notifications);
@@ -601,7 +533,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Create_TwoResources_SavesBothAndShowsFirstWithCoordinates()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = CreateController(repo);
 
@@ -616,10 +547,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Longitude = 7.9956
             };
 
-            // Act
             var result = await controller.Create(model);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.Equal("Create", viewResult.ViewName);
             Assert.Equal(2, repo.Resources.Count);
@@ -639,7 +568,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Create_VehicleWithLicensePlate_AddsRegNrToDescription()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = CreateController(repo);
 
@@ -661,10 +589,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Longitude = 7.9956
             };
 
-            // Act
             await controller.Create(model);
 
-            // Assert
             var savedResource = Assert.Single(repo.Resources);
             Assert.Equal("Med henger [Reg.nr: AB12345]", savedResource.Description);
             Assert.Equal("Vehicle", savedResource.Category);
@@ -673,7 +599,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Create_ClothingWithSize_AddsSizeToSubCategory()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             var controller = CreateController(repo);
 
@@ -695,10 +620,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Longitude = 7.9956
             };
 
-            // Act
             await controller.Create(model);
 
-            // Assert
             var savedResource = Assert.Single(repo.Resources);
             Assert.Equal("Vinterjakke", savedResource.Description);
             Assert.Equal("L", savedResource.SubCategory);
@@ -707,7 +630,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Get_DescriptionWithRegNr_ExtractsLicensePlate()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -719,10 +641,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             });
             var controller = CreateController(repo, isAdmin: true);
 
-            // Act
             var result = await controller.Edit(1);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             var model = Assert.IsType<ResourceViewModel>(viewResult.Model);
             Assert.Equal("AB12345", model.LicensePlate);
@@ -733,7 +653,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Get_Competence_ExtractsYrkeAndSetsCompetenceType()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -746,10 +665,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             });
             var controller = CreateController(repo, isAdmin: true);
 
-            // Act
             var result = await controller.Edit(1);
 
-            // Assert
             var model = Assert.IsType<ResourceViewModel>(Assert.IsType<ViewResult>(result).Model);
             Assert.Equal("Ti års erfaring", model.Description);
             Assert.Equal("Health", model.CompetenceType);
@@ -759,7 +676,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Competence_GetThenPost_KeepsSubCategoryAndSingleYrkeTag()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -773,7 +689,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             });
             var controller = CreateController(repo, isAdmin: true);
 
-            // Act: lagre skjemaet uendret
             var model = Assert.IsType<ResourceViewModel>(Assert.IsType<ViewResult>(await controller.Edit(1)).Model);
             await controller.Edit(1, model with
             {
@@ -781,7 +696,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 AvailableTo = new DateTime(2026, 12, 3, 16, 0, 0)
             });
 
-            // Assert
             var saved = Assert.Single(repo.Resources);
             Assert.Equal("Health", saved.SubCategory);
             Assert.Equal("Ti års erfaring [Yrke: Health]", saved.Description);
@@ -790,7 +704,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Get_ClothingWithSize_MapsToViewModel()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -803,10 +716,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             });
             var controller = CreateController(repo, isAdmin: true);
 
-            // Act
             var result = await controller.Edit(1);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             var model = Assert.IsType<ResourceViewModel>(viewResult.Model);
             Assert.Equal("L", model.Size);
@@ -817,7 +728,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Post_InvalidCoordinates_ReturnsViewWithError()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -834,10 +744,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Longitude = 10
             };
 
-            // Act
             var result = await controller.Edit(1, model);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.Same(model, viewResult.Model);
             Assert.False(controller.ModelState.IsValid);
@@ -847,7 +755,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Post_InvalidModelState_ReturnsView()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -865,10 +772,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Longitude = 7.9956
             };
 
-            // Act
             var result = await controller.Edit(1, model);
 
-            // Assert
             var viewResult = Assert.IsType<ViewResult>(result);
             Assert.Same(model, viewResult.Model);
             Assert.Equal("Aggregat", repo.Resources.Single().Name);
@@ -877,7 +782,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Post_VehicleWithLicensePlate_SavesRegNrInDescription()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -899,10 +803,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 AvailableTo = new DateTime(2026, 12, 3, 16, 0, 0)
             };
 
-            // Act
             await controller.Edit(1, model);
 
-            // Assert
             var updatedResource = Assert.Single(repo.Resources);
             Assert.Equal("Med henger [Reg.nr: AB12345]", updatedResource.Description);
         }
@@ -910,7 +812,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Edit_Post_ClothingWithSize_SavesSizeInSubCategory()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -932,10 +833,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 AvailableTo = new DateTime(2026, 12, 3, 16, 0, 0)
             };
 
-            // Act
             await controller.Edit(1, model);
 
-            // Assert
             var updatedResource = Assert.Single(repo.Resources);
             Assert.Equal("Vinterjakke", updatedResource.Description);
             Assert.Equal("L", updatedResource.SubCategory);
@@ -944,7 +843,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task GetInformation_ReturnsJsonWithAllResources()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -963,10 +861,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             });
             var controller = CreateController(repo, isAdmin: true);
 
-            // Act
             var result = await controller.GetInformation();
 
-            // Assert
             var features = GetFeatures(result);
             Assert.Equal(2, features.Count);
 
@@ -975,7 +871,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Equal(2, (int)aggregat.Attributes["quantity"]);
             Assert.False((bool)aggregat.Attributes["availability"]);
 
-            // X er lengdegrad, Y er breddegrad
             var punkt = Assert.IsType<NtsPoint>(aggregat.Geometry);
             Assert.Equal(58.1467, punkt.Y);
             Assert.Equal(7.9956, punkt.X);
@@ -984,7 +879,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task GetInformation_UnknownCategory_UsesOther()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
             repo.Resources.Add(new Resource
             {
@@ -995,10 +889,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             });
             var controller = CreateController(repo, isAdmin: true);
 
-            // Act
             var result = await controller.GetInformation();
 
-            // Assert
             var resource = Assert.Single(GetFeatures(result));
             Assert.Equal(ResourceViewModel.ResourceType.Other, (ResourceViewModel.ResourceType)resource.Attributes["category"]);
         }

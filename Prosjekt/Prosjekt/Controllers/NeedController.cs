@@ -223,7 +223,9 @@ namespace Prosjekt.Controllers
 
             await _repo.UpdateAsync(existingNeed);
 
+            /// <summary>
             /// Samme som «Marker som løst»: ressursene leveres tilbake og eierne får beskjed
+            /// </summary>
             if (blirLost)
             {
                 await ReleaseAllocationsAsync(id, $"er levert tilbake. Behovet «{existingNeed.Name}» er løst.");
@@ -235,14 +237,15 @@ namespace Prosjekt.Controllers
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
-            // Må hentes før sletting, ellers vet vi ikke hvilke ressurser som var tildelt
+            /// <summary>
+            /// Må hentes før sletting, ellers vet vi ikke hvilke ressurser som var tildelt
+            /// </summary>
             var need = await _repo.GetByIdAsync(id);
             var allocations = await _allocationRepo.GetByNeedAsync(id);
 
             await _repo.DeleteAsync(id);
             await _allocationRepo.DeleteByNeedAsync(id);
 
-            // Ressursene blir ledige igjen, og eierne får beskjed
             foreach (var resourceId in allocations.Select(a => a.ResourceId).Distinct())
             {
                 await UpdateAvailabilityAsync(resourceId);
@@ -273,7 +276,9 @@ namespace Prosjekt.Controllers
             var canSeePhone = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Coordinator);
             var needs = await _repo.GetAllAsync();
 
+            /// <summary>
             /// Hvor mange ulike ressurser hvert behov har fått tildelt, til «Trenger handling» på oversikten
+            /// </summary>
             var tildelteRessurser = (await _allocationRepo.GetAllAsync())
                 .GroupBy(a => a.NeedId)
                 .ToDictionary(g => g.Key, g => g.Select(a => a.ResourceId).Distinct().Count());
@@ -295,7 +300,6 @@ namespace Prosjekt.Controllers
                     { "latitude", n.Coords.Latitude },
                     { "longitude", n.Coords.Longitude },
                     { "areaSquareMeters", n.AreaSquareMeters },
-                    /// Fristen i norsk tid, f.eks. «2026-11-18T16:00». Tom hvis fristen ikke er satt.
                     { "deadline", n.NeededBy == default
                         ? string.Empty
                         : NorwegianTime.FromUtc(n.NeededBy).ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture) },

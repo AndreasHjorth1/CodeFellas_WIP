@@ -2,14 +2,8 @@
 
 namespace Prosjekt.DataAccess.Repositories
 {
-    /// <summary>
-    /// Tildelinger kobler et behov til en ressurs med et antall.
-    /// </summary>
     public interface IAllocationRepository
     {
-        /// <summary>
-        /// Henter alle tildelinger.
-        /// </summary>
         Task<IEnumerable<Allocation>> GetAllAsync();
 
         /// <summary>
@@ -28,14 +22,8 @@ namespace Prosjekt.DataAccess.Repositories
         /// </summary>
         Task DeleteAsync(int id);
 
-        /// <summary>
-        /// Sletter alle tildelingene til behovet.
-        /// </summary>
         Task DeleteByNeedAsync(int needId);
 
-        /// <summary>
-        /// Sletter alle tildelingene til ressursen.
-        /// </summary>
         Task DeleteByResourceAsync(int resourceId);
     }
 }
