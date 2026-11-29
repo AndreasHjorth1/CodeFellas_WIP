@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Prosjekt.Models.ModelView;
+using Prosjekt.Models.ViewModels;
 
 namespace Prosjekt.Controllers;
 

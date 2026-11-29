@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.WebUtilities;
 using Prosjekt.Controllers;
-using Prosjekt.Models.ModelView.Account;
+using Prosjekt.Models.ViewModels.Account;
 using Prosjekt.Xunit.Test.Fakes;
 using System.Text;
 using SignInResult = Microsoft.AspNetCore.Identity.SignInResult;

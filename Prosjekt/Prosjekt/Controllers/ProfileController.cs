@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Prosjekt.Models.ModelView.Account;
+using Prosjekt.Models.ViewModels.Account;
 using Prosjekt.Models.Entities;
 
 namespace Prosjekt.Controllers

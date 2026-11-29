@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Prosjekt.Models.Enums;
 
-namespace Prosjekt.Models.ModelView
+namespace Prosjekt.Models.ViewModels
 {
     public class NeedViewModel
     {

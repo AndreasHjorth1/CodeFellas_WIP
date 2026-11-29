@@ -1,4 +1,4 @@
-﻿using Prosjekt.Models.ModelView;
+﻿using Prosjekt.Models.ViewModels;
 
 namespace Prosjekt.Utils
 {

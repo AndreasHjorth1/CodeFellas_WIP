@@ -7,7 +7,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using Prosjekt.Models.Authorization;
 using Prosjekt.Models.Entities;
-using Prosjekt.Models.ModelView.Account;
+using Prosjekt.Models.ViewModels.Account;
 
 namespace Prosjekt.Controllers
 {

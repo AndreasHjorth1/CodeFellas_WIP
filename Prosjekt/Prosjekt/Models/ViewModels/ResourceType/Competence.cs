@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Prosjekt.Models.ModelView.ResourceType
+namespace Prosjekt.Models.ViewModels.ResourceType
 {
     /// <summary>
     /// Kompetanse som ressurs - et yrke eller erfaringsområde noen stiller til rådighet.

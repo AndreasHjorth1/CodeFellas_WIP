@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Prosjekt.Models.ModelView.Account
+namespace Prosjekt.Models.ViewModels.Account
 {
     /// <summary>
     /// Brukerens egen profilside. Navn og e-post vises bare, telefonnummeret kan endres.

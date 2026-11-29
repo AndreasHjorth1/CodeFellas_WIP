@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Prosjekt.Controllers;
 using Prosjekt.Models.Entities;
-using Prosjekt.Models.ModelView;
+using Prosjekt.Models.ViewModels;
 using Prosjekt.Xunit.Test.Fakes;
 using System.Security.Claims;
 

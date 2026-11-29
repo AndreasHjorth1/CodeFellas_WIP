@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Prosjekt.Models.ModelView
+namespace Prosjekt.Models.ViewModels
 {
     /// <summary>
     /// Undefined er default, så et behov blir aldri akutt eller planlagt uten at noen har valgt det.

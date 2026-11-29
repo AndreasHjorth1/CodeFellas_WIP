@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Prosjekt.DataAccess.Repositories;
 using Prosjekt.Models.Entities;
-using Prosjekt.Models.ModelView;
+using Prosjekt.Models.ViewModels;
 using Prosjekt.Models.Authorization;
 using Prosjekt.Models.Enums;
 using Microsoft.AspNetCore.Authorization;

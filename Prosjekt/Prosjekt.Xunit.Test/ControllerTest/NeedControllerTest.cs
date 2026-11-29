@@ -6,7 +6,7 @@ using Prosjekt.Controllers;
 using Prosjekt.Models.Authorization;
 using Prosjekt.Models.Entities;
 using Prosjekt.Models.Enums;
-using Prosjekt.Models.ModelView;
+using Prosjekt.Models.ViewModels;
 using Prosjekt.Xunit.Test.Fakes;
 using System.Security.Claims;
 using NtsPoint = NetTopologySuite.Geometries.Point;

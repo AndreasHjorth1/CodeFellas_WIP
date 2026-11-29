@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Prosjekt.DataAccess.Repositories;
-using Prosjekt.Models.ModelView;
+using Prosjekt.Models.ViewModels;
 using System.Security.Claims;
 
 namespace Prosjekt.Controllers

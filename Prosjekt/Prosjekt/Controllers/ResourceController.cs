@@ -4,7 +4,7 @@ using Prosjekt.DataAccess.Repositories;
 using Prosjekt.Models.Authorization;
 using Prosjekt.Models.Entities;
 using Prosjekt.Models.Enums;
-using Prosjekt.Models.ModelView;
+using Prosjekt.Models.ViewModels;
 using Prosjekt.Utils;
 using System.Security.Claims;
 using NetTopologySuite.Features;

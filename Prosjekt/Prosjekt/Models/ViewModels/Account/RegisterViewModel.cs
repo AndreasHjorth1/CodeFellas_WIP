@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Prosjekt.Models.ModelView.Account
+namespace Prosjekt.Models.ViewModels.Account
 {
     public sealed class RegisterViewModel
     {

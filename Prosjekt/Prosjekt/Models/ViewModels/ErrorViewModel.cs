@@ -1,4 +1,4 @@
-namespace Prosjekt.Models.ModelView
+namespace Prosjekt.Models.ViewModels
 {
     public class ErrorViewModel
     {
