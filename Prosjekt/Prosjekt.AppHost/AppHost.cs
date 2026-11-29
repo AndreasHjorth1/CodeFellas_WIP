@@ -4,7 +4,27 @@ var mariadb = builder.AddMySql("mariadbcontainer")
                      .WithImage("mariadb", "latest")
                      .WithDataVolume();
 
-var Mapdb = mariadb.AddDatabase("Mapdb");
+/// <summary>
+/// Appen bruker en egen databasebruker i stedet for root.
+/// Passordet settes én gang med:
+/// dotnet user-secrets set "Parameters:db-app-passord" "<passord>" --project Prosjekt/Prosjekt.AppHost
+/// </summary>
+var appPassord = builder.AddParameter("db-app-passord", secret: true);
+var appPassordVerdi = builder.Configuration["Parameters:db-app-passord"]
+    ?? throw new InvalidOperationException(
+        "Mangler db-app-passord. Sett det med dotnet user-secrets (se kommentaren over).");
+
+/// <summary>
+/// Kjøres av Aspire som root hver gang databasen starter, så den er trygg å kjøre flere ganger.
+/// appbruker får bare lese og endre data i Mapdb, ikke lage eller slette tabeller.
+/// </summary>
+var Mapdb = mariadb.AddDatabase("Mapdb")
+    .WithCreationScript($"""
+          CREATE DATABASE IF NOT EXISTS `Mapdb`;
+          CREATE USER IF NOT EXISTS 'appbruker'@'%' IDENTIFIED BY '{appPassordVerdi}';
+          ALTER USER 'appbruker'@'%' IDENTIFIED BY '{appPassordVerdi}';
+          GRANT SELECT, INSERT, UPDATE, DELETE ON `Mapdb`.* TO 'appbruker'@'%';
+          """);
 
 var prosjekt = builder.AddDockerfile(
     "Prosjekt",
