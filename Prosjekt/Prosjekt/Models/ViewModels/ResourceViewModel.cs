@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Prosjekt.Models.Enums;
 
 namespace Prosjekt.Models.ViewModels
 {
@@ -15,27 +16,6 @@ namespace Prosjekt.Models.ViewModels
         /// Navnet på den som eier ressursen. Fylles bare ut for admin og koordinator.
         /// </summary>
         public string? OwnerName { get; init; }
-
-        /// <summary>
-        /// Rekkefølgen må stemme med resourceTypes i wwwroot/js/map-symbols.js.
-        /// </summary>
-        public enum ResourceType
-        {
-            [Display(Name = "Annet")]
-            Other = 0,
-            [Display(Name = "Provisjon")]
-            Provision,
-            [Display(Name = "Klær")]
-            Clothing,
-            [Display(Name = "Verktøy")]
-            Tool,
-            [Display(Name = "Kjøretøy")]
-            Vehicle,
-            [Display(Name = "Materialer")]
-            Materials,
-            [Display(Name = "Kompetanse")]
-            Competence,
-        }
 
         [Display(Name = "Navn")]
         [Required(ErrorMessage = "Navn må fylles ut.")]

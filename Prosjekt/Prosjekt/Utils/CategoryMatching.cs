@@ -1,4 +1,4 @@
-﻿using Prosjekt.Models.ViewModels;
+﻿using Prosjekt.Models.Enums;
 
 namespace Prosjekt.Utils
 {
@@ -8,26 +8,26 @@ namespace Prosjekt.Utils
     /// </summary>
     public static class CategoryMatching
     {
-        private static readonly Dictionary<NeedViewModel.NeedType, ResourceViewModel.ResourceType[]> Map = new()
+        private static readonly Dictionary<NeedType, ResourceType[]> Map = new()
         {
-            [NeedViewModel.NeedType.Food] = [ResourceViewModel.ResourceType.Provision],
-            [NeedViewModel.NeedType.Medicine] = [ResourceViewModel.ResourceType.Provision],
-            [NeedViewModel.NeedType.Transport] = [ResourceViewModel.ResourceType.Vehicle],
-            [NeedViewModel.NeedType.PowerGenerator] = [ResourceViewModel.ResourceType.Tool],
-            [NeedViewModel.NeedType.SnowRemoval] = [ResourceViewModel.ResourceType.Vehicle, ResourceViewModel.ResourceType.Tool],
-            [NeedViewModel.NeedType.SandGravel] = [ResourceViewModel.ResourceType.Materials],
-            [NeedViewModel.NeedType.Machinery] = [ResourceViewModel.ResourceType.Tool, ResourceViewModel.ResourceType.Vehicle],
-            [NeedViewModel.NeedType.Evacuation] = [ResourceViewModel.ResourceType.Vehicle],
-            [NeedViewModel.NeedType.Communication] = [ResourceViewModel.ResourceType.Tool],
-            [NeedViewModel.NeedType.Personnel] = [ResourceViewModel.ResourceType.Competence],
+            [NeedType.Food] = [ResourceType.Provision],
+            [NeedType.Medicine] = [ResourceType.Provision],
+            [NeedType.Transport] = [ResourceType.Vehicle],
+            [NeedType.PowerGenerator] = [ResourceType.Tool],
+            [NeedType.SnowRemoval] = [ResourceType.Vehicle, ResourceType.Tool],
+            [NeedType.SandGravel] = [ResourceType.Materials],
+            [NeedType.Machinery] = [ResourceType.Tool, ResourceType.Vehicle],
+            [NeedType.Evacuation] = [ResourceType.Vehicle],
+            [NeedType.Communication] = [ResourceType.Tool],
+            [NeedType.Personnel] = [ResourceType.Competence],
         };
 
         /// <summary>
         /// Ressurskategoriene som kan dekke behovstypen. Typer uten oppføring, som Annet, kan dekkes av alle.
         /// </summary>
-        public static ResourceViewModel.ResourceType[] MatchingResources(NeedViewModel.NeedType needType)
+        public static ResourceType[] MatchingResources(NeedType needType)
             => Map.TryGetValue(needType, out var types)
                 ? types
-                : Enum.GetValues<ResourceViewModel.ResourceType>();
+                : Enum.GetValues<ResourceType>();
     }
 }

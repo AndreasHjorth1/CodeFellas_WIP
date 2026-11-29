@@ -579,7 +579,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                     {
                         Name = "Lastebil",
                         Description = "Med henger",
-                        Category = ResourceViewModel.ResourceType.Vehicle,
+                        Category = ResourceType.Vehicle,
                         LicensePlate = "AB12345",
                         AvailableFrom = new DateTime(2026, 12, 1, 8, 0, 0),
                         AvailableTo = new DateTime(2026, 12, 3, 16, 0, 0)
@@ -610,7 +610,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                     {
                         Name = "Jakke",
                         Description = "Vinterjakke",
-                        Category = ResourceViewModel.ResourceType.Clothing,
+                        Category = ResourceType.Clothing,
                         Size = "L",
                         AvailableFrom = new DateTime(2026, 12, 1, 8, 0, 0),
                         AvailableTo = new DateTime(2026, 12, 3, 16, 0, 0)
@@ -647,7 +647,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             var model = Assert.IsType<ResourceViewModel>(viewResult.Model);
             Assert.Equal("AB12345", model.LicensePlate);
             Assert.Equal("Med henger", model.Description);
-            Assert.Equal(ResourceViewModel.ResourceType.Vehicle, model.Category);
+            Assert.Equal(ResourceType.Vehicle, model.Category);
         }
 
         [Fact]
@@ -670,7 +670,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             var model = Assert.IsType<ResourceViewModel>(Assert.IsType<ViewResult>(result).Model);
             Assert.Equal("Ti års erfaring", model.Description);
             Assert.Equal("Health", model.CompetenceType);
-            Assert.Equal(ResourceViewModel.ResourceType.Competence, model.Category);
+            Assert.Equal(ResourceType.Competence, model.Category);
         }
 
         [Fact]
@@ -722,7 +722,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             var model = Assert.IsType<ResourceViewModel>(viewResult.Model);
             Assert.Equal("L", model.Size);
             Assert.Equal("Vinterjakke", model.Description);
-            Assert.Equal(ResourceViewModel.ResourceType.Clothing, model.Category);
+            Assert.Equal(ResourceType.Clothing, model.Category);
         }
 
         [Fact]
@@ -795,7 +795,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Id = 1,
                 Name = "Lastebil",
                 Description = "Med henger",
-                Category = ResourceViewModel.ResourceType.Vehicle,
+                Category = ResourceType.Vehicle,
                 LicensePlate = "AB12345",
                 Latitude = 58.1467,
                 Longitude = 7.9956,
@@ -825,7 +825,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Id = 1,
                 Name = "Jakke",
                 Description = "Vinterjakke",
-                Category = ResourceViewModel.ResourceType.Clothing,
+                Category = ResourceType.Clothing,
                 Size = "L",
                 Latitude = 58.1467,
                 Longitude = 7.9956,
@@ -867,7 +867,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Equal(2, features.Count);
 
             var aggregat = features.Single(f => (string)f.Attributes["name"] == "Aggregat");
-            Assert.Equal(ResourceViewModel.ResourceType.Tool, (ResourceViewModel.ResourceType)aggregat.Attributes["category"]);
+            Assert.Equal(ResourceType.Tool, (ResourceType)aggregat.Attributes["category"]);
             Assert.Equal(2, (int)aggregat.Attributes["quantity"]);
             Assert.False((bool)aggregat.Attributes["availability"]);
 
@@ -892,7 +892,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             var result = await controller.GetInformation();
 
             var resource = Assert.Single(GetFeatures(result));
-            Assert.Equal(ResourceViewModel.ResourceType.Other, (ResourceViewModel.ResourceType)resource.Attributes["category"]);
+            Assert.Equal(ResourceType.Other, (ResourceType)resource.Attributes["category"]);
         }
     }
 }

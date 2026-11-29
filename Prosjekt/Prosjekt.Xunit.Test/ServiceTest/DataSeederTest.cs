@@ -39,7 +39,7 @@ namespace Prosjekt.Xunit
         {
             using var context = CreateContext();
             context.Resources.Add(new Resource { Name = "Egen ressurs", Coords = new Coordinates(58.1, 8.0) });
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             await DataSeeder.SeedAsync(context, "user", "coordinator", "admin");
 

@@ -21,14 +21,14 @@
 }
 
 @functions {
-    string OversettKategori(ResourceViewModel.ResourceType k) => k switch
+    string OversettKategori(ResourceType k) => k switch
     {
-        ResourceViewModel.ResourceType.Vehicle => "Kjøretøy",
-        ResourceViewModel.ResourceType.Tool => "Verktøy",
-        ResourceViewModel.ResourceType.Competence => "Kompetanse",
-        ResourceViewModel.ResourceType.Clothing => "Klær",
-        ResourceViewModel.ResourceType.Provision => "Mat og utstyr",
-        ResourceViewModel.ResourceType.Materials => "Materialer",
+        ResourceType.Vehicle => "Kjøretøy",
+        ResourceType.Tool => "Verktøy",
+        ResourceType.Competence => "Kompetanse",
+        ResourceType.Clothing => "Klær",
+        ResourceType.Provision => "Mat og utstyr",
+        ResourceType.Materials => "Materialer",
         _ => "Annet"
     };
 

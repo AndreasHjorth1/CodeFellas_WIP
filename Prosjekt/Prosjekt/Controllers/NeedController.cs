@@ -306,8 +306,8 @@ namespace Prosjekt.Controllers
                     { "name", n.Name },
                     { "phone", canSeePhone ? n.PhoneNumber : string.Empty },
                     { "description", n.Description },
-                    { "type", Enum.TryParse<NeedViewModel.NeedType>(n.Category, out var cat)
-                        ? cat : NeedViewModel.NeedType.Other },
+                    { "type", Enum.TryParse<NeedType>(n.Category, out var cat)
+                        ? cat : NeedType.Other },
                     { "importance", ParseImportance(n.Priority) },
                     { "status", n.Status },
                     { "latitude", n.Coords.Latitude },
@@ -336,8 +336,8 @@ namespace Prosjekt.Controllers
                 return NotFound();
             }
 
-            var needType = Enum.TryParse<NeedViewModel.NeedType>(need.Category, out var nt)
-                ? nt : NeedViewModel.NeedType.Other;
+            var needType = Enum.TryParse<NeedType>(need.Category, out var nt)
+                ? nt : NeedType.Other;
 
             var wanted = CategoryMatching.MatchingResources(needType);
 
@@ -347,7 +347,7 @@ namespace Prosjekt.Controllers
 
             var matches = all
                 .Where(r => r.IsAvailable && !r.IsExpired)
-                .Where(r => Enum.TryParse<ResourceViewModel.ResourceType>(r.Category, out var rt)
+                .Where(r => Enum.TryParse<ResourceType>(r.Category, out var rt)
                             && wanted.Contains(rt))
                 .Select(r => new ResourceMatchViewModel
                 {
@@ -536,7 +536,7 @@ namespace Prosjekt.Controllers
             Description = n.Description,
             Phone = n.PhoneNumber,
             ReportedBy = reportedBy,
-            Type = Enum.TryParse<NeedViewModel.NeedType>(n.Category, out var cat) ? cat : NeedViewModel.NeedType.Other,
+            Type = Enum.TryParse<NeedType>(n.Category, out var cat) ? cat : NeedType.Other,
             Importance = ParseImportance(n.Priority),
             Deadline = NorwegianTime.FromUtc(n.NeededBy),
             Status = n.Status,

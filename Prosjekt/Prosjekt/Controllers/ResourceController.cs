@@ -235,12 +235,12 @@ namespace Prosjekt.Controllers
                 AvailableTo = NorwegianTime.FromUtc(resource.AvailableTo),
                 LicensePlate = licensePlate,
 
-                VehicleType = category == ResourceViewModel.ResourceType.Vehicle ? subCategory : null,
-                ToolType = category == ResourceViewModel.ResourceType.Tool ? subCategory : null,
-                MaterialType = category == ResourceViewModel.ResourceType.Materials ? subCategory : null,
-                ProvisionType = category == ResourceViewModel.ResourceType.Provision ? subCategory : null,
-                Size = category == ResourceViewModel.ResourceType.Clothing ? subCategory : null,
-                CompetenceType = category == ResourceViewModel.ResourceType.Competence
+                VehicleType = category == ResourceType.Vehicle ? subCategory : null,
+                ToolType = category == ResourceType.Tool ? subCategory : null,
+                MaterialType = category == ResourceType.Materials ? subCategory : null,
+                ProvisionType = category == ResourceType.Provision ? subCategory : null,
+                Size = category == ResourceType.Clothing ? subCategory : null,
+                CompetenceType = category == ResourceType.Competence
                     ? (string.IsNullOrEmpty(subCategory) ? competenceTag : subCategory)
                     : null
             };
@@ -458,11 +458,11 @@ namespace Prosjekt.Controllers
                 : _repo.GetByUserIdAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         }
 
-        private static ResourceViewModel.ResourceType ParseCategory(string category)
+        private static ResourceType ParseCategory(string category)
         {
-            return Enum.TryParse<ResourceViewModel.ResourceType>(category, out var parsed)
+            return Enum.TryParse<ResourceType>(category, out var parsed)
                 ? parsed
-                : ResourceViewModel.ResourceType.Other;
+                : ResourceType.Other;
         }
 
         /// <summary>
@@ -472,12 +472,12 @@ namespace Prosjekt.Controllers
         {
             var value = model.Category switch
             {
-                ResourceViewModel.ResourceType.Vehicle => model.VehicleType,
-                ResourceViewModel.ResourceType.Tool => model.ToolType,
-                ResourceViewModel.ResourceType.Clothing => model.Size,
-                ResourceViewModel.ResourceType.Provision => model.ProvisionType,
-                ResourceViewModel.ResourceType.Materials => model.MaterialType,
-                ResourceViewModel.ResourceType.Competence => model.CompetenceType,
+                ResourceType.Vehicle => model.VehicleType,
+                ResourceType.Tool => model.ToolType,
+                ResourceType.Clothing => model.Size,
+                ResourceType.Provision => model.ProvisionType,
+                ResourceType.Materials => model.MaterialType,
+                ResourceType.Competence => model.CompetenceType,
                 _ => null
             };
 
@@ -489,12 +489,12 @@ namespace Prosjekt.Controllers
         /// </summary>
         private static string GetFullDescription(ResourceViewModel model)
         {
-            if (model.Category == ResourceViewModel.ResourceType.Vehicle && !string.IsNullOrWhiteSpace(model.LicensePlate))
+            if (model.Category == ResourceType.Vehicle && !string.IsNullOrWhiteSpace(model.LicensePlate))
             {
                 return $"{model.Description} [Reg.nr: {model.LicensePlate.Trim()}]".Trim();
             }
 
-            if (model.Category == ResourceViewModel.ResourceType.Competence && !string.IsNullOrWhiteSpace(model.CompetenceType))
+            if (model.Category == ResourceType.Competence && !string.IsNullOrWhiteSpace(model.CompetenceType))
             {
                 return $"{model.Description} [Yrke: {model.CompetenceType.Trim()}]".Trim();
             }

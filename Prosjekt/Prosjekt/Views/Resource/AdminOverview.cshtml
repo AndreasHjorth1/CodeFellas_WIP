@@ -24,28 +24,28 @@
 <link rel="stylesheet" href="~/css/resource-icons.css" asp-append-version="true" />
 
 @functions {
-    string RessursIkon(ResourceViewModel.ResourceType kategori) => kategori switch
+    string RessursIkon(ResourceType kategori) => kategori switch
     {
-        ResourceViewModel.ResourceType.Vehicle => "vehicle",
-        ResourceViewModel.ResourceType.Tool => "tool",
-        ResourceViewModel.ResourceType.Competence => "competence",
-        ResourceViewModel.ResourceType.Clothing => "clothing",
-        ResourceViewModel.ResourceType.Provision => "provision",
-        ResourceViewModel.ResourceType.Materials => "materials",
+        ResourceType.Vehicle => "vehicle",
+        ResourceType.Tool => "tool",
+        ResourceType.Competence => "competence",
+        ResourceType.Clothing => "clothing",
+        ResourceType.Provision => "provision",
+        ResourceType.Materials => "materials",
         _ => "other"
     };
 
-    string RessursIkonFil(ResourceViewModel.ResourceType kategori, bool tilgjengelig)
+    string RessursIkonFil(ResourceType kategori, bool tilgjengelig)
         => RessursIkon(kategori) + (tilgjengelig ? "" : "-unavailable") + ".svg";
 
-    string OversettKategori(ResourceViewModel.ResourceType k) => k switch
+    string OversettKategori(ResourceType k) => k switch
     {
-        ResourceViewModel.ResourceType.Vehicle => "Kjøretøy",
-        ResourceViewModel.ResourceType.Tool => "Verktøy",
-        ResourceViewModel.ResourceType.Competence => "Kompetanse",
-        ResourceViewModel.ResourceType.Clothing => "Klær",
-        ResourceViewModel.ResourceType.Provision => "Mat og utstyr",
-        ResourceViewModel.ResourceType.Materials => "Materialer",
+        ResourceType.Vehicle => "Kjøretøy",
+        ResourceType.Tool => "Verktøy",
+        ResourceType.Competence => "Kompetanse",
+        ResourceType.Clothing => "Klær",
+        ResourceType.Provision => "Mat og utstyr",
+        ResourceType.Materials => "Materialer",
         _ => "Annet"
     };
 
@@ -561,7 +561,7 @@
 
         <div class="chip-row" role="group" aria-label="Kategori">
             <button type="button" class="chip active" data-kategori="">Alle @ressurser.Count</button>
-            @foreach (var k in Enum.GetValues<ResourceViewModel.ResourceType>().OrderBy(k => k == ResourceViewModel.ResourceType.Other))
+            @foreach (var k in Enum.GetValues<ResourceType>().OrderBy(k => k == ResourceType.Other))
             {
                 <button type="button" class="chip" data-kategori="@k">@OversettKategori(k) @(antallPerKategori.GetValueOrDefault(k))</button>
             }
@@ -570,7 +570,7 @@
         @* setupFilter i site.js leser kategorien herfra. Chipsene over setter verdien. *@
         <select id="typeFilter" class="d-none" aria-hidden="true">
             <option value=""></option>
-            @foreach (var k in Enum.GetValues<ResourceViewModel.ResourceType>())
+            @foreach (var k in Enum.GetValues<ResourceType>())
             {
                 <option value="@k"></option>
             }

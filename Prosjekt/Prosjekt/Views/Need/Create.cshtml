@@ -18,18 +18,18 @@
         _ => "Planlagt"
     };
 
-    string OversettNeedType(NeedViewModel.NeedType type) => type switch
+    string OversettNeedType(NeedType type) => type switch
     {
-        NeedViewModel.NeedType.Food => "Mat/Vann",
-        NeedViewModel.NeedType.Medicine => "Medisiner",
-        NeedViewModel.NeedType.Transport => "Transport",
-        NeedViewModel.NeedType.PowerGenerator => "Strøm/aggregat",
-        NeedViewModel.NeedType.SnowRemoval => "Snørydding",
-        NeedViewModel.NeedType.SandGravel => "Sand/grus",
-        NeedViewModel.NeedType.Machinery => "Maskiner",
-        NeedViewModel.NeedType.Evacuation => "Evakuering",
-        NeedViewModel.NeedType.Communication => "Samband",
-        NeedViewModel.NeedType.Personnel => "Mannskap",
+        NeedType.Food => "Mat/Vann",
+        NeedType.Medicine => "Medisiner",
+        NeedType.Transport => "Transport",
+        NeedType.PowerGenerator => "Strøm/aggregat",
+        NeedType.SnowRemoval => "Snørydding",
+        NeedType.SandGravel => "Sand/grus",
+        NeedType.Machinery => "Maskiner",
+        NeedType.Evacuation => "Evakuering",
+        NeedType.Communication => "Samband",
+        NeedType.Personnel => "Mannskap",
         _ => "Annet"
     };
 }

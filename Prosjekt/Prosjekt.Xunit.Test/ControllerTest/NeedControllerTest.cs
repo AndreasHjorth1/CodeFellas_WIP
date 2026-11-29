@@ -716,7 +716,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Equal(2, features.Count);
 
             var vann = features.Single(f => (string)f.Attributes["name"] == "Vann");
-            Assert.Equal(NeedViewModel.NeedType.Food, (NeedViewModel.NeedType)vann.Attributes["type"]);
+            Assert.Equal(NeedType.Food, (NeedType)vann.Attributes["type"]);
             Assert.Equal(ImportanceLevel.Acute, (ImportanceLevel)vann.Attributes["importance"]);
             Assert.Equal(EntryStatus.Assigned, (EntryStatus)vann.Attributes["status"]);
 
@@ -802,7 +802,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             var result = await controller.GetInformation();
 
             var need = Assert.Single(GetFeatures(result));
-            Assert.Equal(NeedViewModel.NeedType.Other, (NeedViewModel.NeedType)need.Attributes["type"]);
+            Assert.Equal(NeedType.Other, (NeedType)need.Attributes["type"]);
             Assert.Equal(ImportanceLevel.Planned, (ImportanceLevel)need.Attributes["importance"]);
         }
 

@@ -174,26 +174,26 @@ namespace Prosjekt.Controllers
 
         private static string TranslateCategory(string category) => category switch
         {
-            nameof(ResourceViewModel.ResourceType.Provision) => "Provisjon",
-            nameof(ResourceViewModel.ResourceType.Clothing) => "Klær",
-            nameof(ResourceViewModel.ResourceType.Tool) => "Verktøy",
-            nameof(ResourceViewModel.ResourceType.Vehicle) => "Kjøretøy",
-            nameof(ResourceViewModel.ResourceType.Materials) => "Materialer",
+            nameof(ResourceType.Provision) => "Provisjon",
+            nameof(ResourceType.Clothing) => "Klær",
+            nameof(ResourceType.Tool) => "Verktøy",
+            nameof(ResourceType.Vehicle) => "Kjøretøy",
+            nameof(ResourceType.Materials) => "Materialer",
             _ => "Annet"
         };
 
         private static string TranslateNeedType(string category) => category switch
         {
-            nameof(NeedViewModel.NeedType.Food) => "Mat/Vann",
-            nameof(NeedViewModel.NeedType.Medicine) => "Medisiner",
-            nameof(NeedViewModel.NeedType.Transport) => "Transport",
-            nameof(NeedViewModel.NeedType.PowerGenerator) => "Strøm/aggregat",
-            nameof(NeedViewModel.NeedType.SnowRemoval) => "Snørydding",
-            nameof(NeedViewModel.NeedType.SandGravel) => "Sand/grus",
-            nameof(NeedViewModel.NeedType.Machinery) => "Maskiner",
-            nameof(NeedViewModel.NeedType.Evacuation) => "Evakuering",
-            nameof(NeedViewModel.NeedType.Communication) => "Samband",
-            nameof(NeedViewModel.NeedType.Personnel) => "Mannskap",
+            nameof(NeedType.Food) => "Mat/Vann",
+            nameof(NeedType.Medicine) => "Medisiner",
+            nameof(NeedType.Transport) => "Transport",
+            nameof(NeedType.PowerGenerator) => "Strøm/aggregat",
+            nameof(NeedType.SnowRemoval) => "Snørydding",
+            nameof(NeedType.SandGravel) => "Sand/grus",
+            nameof(NeedType.Machinery) => "Maskiner",
+            nameof(NeedType.Evacuation) => "Evakuering",
+            nameof(NeedType.Communication) => "Samband",
+            nameof(NeedType.Personnel) => "Mannskap",
             _ => "Annet"
         };
 
