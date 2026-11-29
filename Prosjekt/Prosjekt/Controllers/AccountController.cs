@@ -119,7 +119,7 @@ namespace Prosjekt.Controllers
                 return RedirectToAction(nameof(Login));
             }
 
-            foreach (var error in result.Errors)
+            foreach (var error in result.Errors.DistinctBy(e => e.Description))
             {
                 ModelState.AddModelError(string.Empty, error.Description);
             }
@@ -166,7 +166,7 @@ namespace Prosjekt.Controllers
                 return RedirectToAction(nameof(CreateUser));
             }
 
-            foreach (var error in result.Errors)
+            foreach (var error in result.Errors.DistinctBy(e => e.Description))
             {
                 ModelState.AddModelError(string.Empty, error.Description);
             }
@@ -283,7 +283,7 @@ namespace Prosjekt.Controllers
                 return RedirectToAction(nameof(ResetPasswordConfirmation));
             }
 
-            foreach (var error in result.Errors)
+            foreach (var error in result.Errors.DistinctBy(e => e.Description))
             {
                 ModelState.AddModelError(string.Empty, error.Description);
             }

@@ -19,7 +19,22 @@ builder.WebHost.ConfigureKestrel(options =>
 builder.AddServiceDefaults();
 
 builder.Services.AddControllersWithViews(options =>
-        options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
+    {
+        options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+
+        var meldinger = options.ModelBindingMessageProvider;
+        meldinger.SetAttemptedValueIsInvalidAccessor((verdi, felt) => $"«{verdi}» er ikke en gyldig verdi for {felt}.");
+        meldinger.SetMissingBindRequiredValueAccessor(felt => $"{felt} må fylles ut.");
+        meldinger.SetMissingKeyOrValueAccessor(() => "En verdi mangler.");
+        meldinger.SetMissingRequestBodyRequiredValueAccessor(() => "Forespørselen mangler innhold.");
+        meldinger.SetNonPropertyAttemptedValueIsInvalidAccessor(verdi => $"«{verdi}» er ikke en gyldig verdi.");
+        meldinger.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Verdien er ikke gyldig.");
+        meldinger.SetNonPropertyValueMustBeANumberAccessor(() => "Verdien må være et tall.");
+        meldinger.SetUnknownValueIsInvalidAccessor(felt => $"Verdien er ikke gyldig for {felt}.");
+        meldinger.SetValueIsInvalidAccessor(verdi => $"«{verdi}» er ikke en gyldig verdi.");
+        meldinger.SetValueMustBeANumberAccessor(felt => $"{felt} må være et tall.");
+        meldinger.SetValueMustNotBeNullAccessor(_ => "Feltet må fylles ut.");
+    })
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new GeoJsonConverterFactory()));
 
@@ -53,6 +68,7 @@ var identityBuilder = builder.Services
         options.Lockout.AllowedForNewUsers = true;
         options.Lockout.MaxFailedAccessAttempts = 10;
     })
+    .AddErrorDescriber<NorwegianIdentityErrorDescriber>()
     .AddDefaultTokenProviders();
 
 var dataAccessProvider = builder.Configuration["DataAccess:Provider"] ?? "EntityFramework";
