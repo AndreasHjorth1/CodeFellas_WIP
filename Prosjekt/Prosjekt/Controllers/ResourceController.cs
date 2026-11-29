@@ -368,7 +368,7 @@ namespace Prosjekt.Controllers
             }
 
             /// Må hentes før sletting, ellers vet vi ikke hvilke behov ressursen var tildelt
-            var berorteBehov = (await _allocationRepo.GetAllAsync())
+            var affectedNeeds = (await _allocationRepo.GetAllAsync())
                 .Where(a => a.ResourceId == id)
                 .Select(a => a.NeedId)
                 .Distinct()
@@ -377,7 +377,7 @@ namespace Prosjekt.Controllers
             await _repo.DeleteAsync(id);
             await _allocationRepo.DeleteByResourceAsync(id);
 
-            await UpdateAffectedNeedsAsync(berorteBehov, resource.Name);
+            await UpdateAffectedNeedsAsync(affectedNeeds, resource.Name);
 
             return RedirectToAction(nameof(Overview));
         }

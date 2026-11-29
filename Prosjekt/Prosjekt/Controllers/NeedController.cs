@@ -304,7 +304,7 @@ namespace Prosjekt.Controllers
             /// <summary>
             /// Hvor mange ulike ressurser hvert behov har fått tildelt, til «Trenger handling» på oversikten
             /// </summary>
-            var tildelteRessurser = (await _allocationRepo.GetAllAsync())
+            var allocatedResourceCounts = (await _allocationRepo.GetAllAsync())
                 .GroupBy(a => a.NeedId)
                 .ToDictionary(g => g.Key, g => g.Select(a => a.ResourceId).Distinct().Count());
 
@@ -328,7 +328,7 @@ namespace Prosjekt.Controllers
                     { "deadline", n.NeededBy == default
                         ? string.Empty
                         : NorwegianTime.FromUtc(n.NeededBy).ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture) },
-                    { "allocatedResources", tildelteRessurser.GetValueOrDefault(n.Id) }
+                    { "allocatedResources", allocatedResourceCounts.GetValueOrDefault(n.Id) }
                 }));
             }
 

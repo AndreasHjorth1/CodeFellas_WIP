@@ -24,7 +24,6 @@ namespace Prosjekt.Utils
             Converters = { new GeoJsonConverterFactory() }
         };
 
-        /// GeoJSON bruker rekkefølgen lengdegrad, breddegrad
         public static Point Point(double latitude, double longitude) =>
             Factory.CreatePoint(new Coordinate(longitude, latitude));
 

@@ -22,18 +22,18 @@ builder.Services.AddControllersWithViews(options =>
     {
         options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 
-        var meldinger = options.ModelBindingMessageProvider;
-        meldinger.SetAttemptedValueIsInvalidAccessor((verdi, felt) => $"«{verdi}» er ikke en gyldig verdi for {felt}.");
-        meldinger.SetMissingBindRequiredValueAccessor(felt => $"{felt} må fylles ut.");
-        meldinger.SetMissingKeyOrValueAccessor(() => "En verdi mangler.");
-        meldinger.SetMissingRequestBodyRequiredValueAccessor(() => "Forespørselen mangler innhold.");
-        meldinger.SetNonPropertyAttemptedValueIsInvalidAccessor(verdi => $"«{verdi}» er ikke en gyldig verdi.");
-        meldinger.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Verdien er ikke gyldig.");
-        meldinger.SetNonPropertyValueMustBeANumberAccessor(() => "Verdien må være et tall.");
-        meldinger.SetUnknownValueIsInvalidAccessor(felt => $"Verdien er ikke gyldig for {felt}.");
-        meldinger.SetValueIsInvalidAccessor(verdi => $"«{verdi}» er ikke en gyldig verdi.");
-        meldinger.SetValueMustBeANumberAccessor(felt => $"{felt} må være et tall.");
-        meldinger.SetValueMustNotBeNullAccessor(_ => "Feltet må fylles ut.");
+        var messages = options.ModelBindingMessageProvider;
+        messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"«{value}» er ikke en gyldig verdi for {field}.");
+        messages.SetMissingBindRequiredValueAccessor(field => $"{field} må fylles ut.");
+        messages.SetMissingKeyOrValueAccessor(() => "En verdi mangler.");
+        messages.SetMissingRequestBodyRequiredValueAccessor(() => "Forespørselen mangler innhold.");
+        messages.SetNonPropertyAttemptedValueIsInvalidAccessor(value => $"«{value}» er ikke en gyldig verdi.");
+        messages.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Verdien er ikke gyldig.");
+        messages.SetNonPropertyValueMustBeANumberAccessor(() => "Verdien må være et tall.");
+        messages.SetUnknownValueIsInvalidAccessor(field => $"Verdien er ikke gyldig for {field}.");
+        messages.SetValueIsInvalidAccessor(value => $"«{value}» er ikke en gyldig verdi.");
+        messages.SetValueMustBeANumberAccessor(field => $"{field} må være et tall.");
+        messages.SetValueMustNotBeNullAccessor(_ => "Feltet må fylles ut.");
     })
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new GeoJsonConverterFactory()));

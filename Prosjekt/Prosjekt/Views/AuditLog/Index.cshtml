@@ -5,9 +5,9 @@
     ViewData["Title"] = "Logg";
 
     /// Oppslagene fra AuditLogController: bruker-ID til navn og e-post, og behov-ID til navn
-    var brukere = ViewBag.Brukere as Dictionary<string, (string Navn, string Epost)>
-        ?? new Dictionary<string, (string Navn, string Epost)>();
-    var behovsnavn = ViewBag.Behov as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var brukere = ViewBag.Users as Dictionary<string, (string Name, string Email)>
+        ?? new Dictionary<string, (string Name, string Email)>();
+    var behovsnavn = ViewBag.NeedNames as Dictionary<int, string> ?? new Dictionary<int, string>();
 }
 
 @functions {
@@ -242,12 +242,12 @@
                 {
                     var handling = Handling(log);
                     var tid = NorwegianTime.FromUtc(log.Timestamp.UtcDateTime);
-                    (string Navn, string Epost) bruker = default;
+                    (string Name, string Email) bruker = default;
                     var funnet = log.UserId != null && brukere.TryGetValue(log.UserId, out bruker);
-                    var epost = funnet ? bruker.Epost : null;
+                    var epost = funnet ? bruker.Email : null;
                     /// Slettede brukere finnes ikke lenger og vises som «Ukjent bruker»
                     var hvem = log.UserId == null ? "System"
-                        : funnet ? bruker.Navn
+                        : funnet ? bruker.Name
                         : "Ukjent bruker";
 
                     /// Behovet kan være slettet, og da finnes ikke navnet lenger

@@ -29,26 +29,26 @@ namespace Prosjekt.Controllers
             /// Loggen lagrer bare ID-er. Her slås navnet på brukerne og behovene opp, så siden kan vise hvem og hva.
             /// Slettede behov og brukere finnes ikke lenger og får ikke navn.
             /// </summary>
-            var brukerIder = logs
+            var userIds = logs
                 .Where(log => log.UserId != null)
                 .Select(log => log.UserId!)
                 .Distinct()
                 .ToList();
 
-            ViewBag.Brukere = await _context.Users
+            ViewBag.Users = await _context.Users
                 .AsNoTracking()
-                .Where(user => brukerIder.Contains(user.Id))
-                .ToDictionaryAsync(user => user.Id, user => (Navn: user.FullName, Epost: user.Email ?? string.Empty));
+                .Where(user => userIds.Contains(user.Id))
+                .ToDictionaryAsync(user => user.Id, user => (Name: user.FullName, Email: user.Email ?? string.Empty));
 
-            var behovIder = logs
+            var needIds = logs
                 .Where(log => log.EntityType == "Need")
                 .Select(log => log.EntityId)
                 .Distinct()
                 .ToList();
 
-            ViewBag.Behov = await _context.Needs
+            ViewBag.NeedNames = await _context.Needs
                 .AsNoTracking()
-                .Where(need => behovIder.Contains(need.Id))
+                .Where(need => needIds.Contains(need.Id))
                 .ToDictionaryAsync(need => need.Id, need => need.Name);
 
             return View(logs);

@@ -87,22 +87,22 @@ namespace Prosjekt.Services
         private static void AllocateAndReturn(ApplicationDbContext context, Need need, Resource resource, int quantity,
             DateTime allocated, DateTime returned)
         {
-            var tildelt = new Notification
+            var allocatedNotice = new Notification
             {
                 UserId = resource.UserId!,
                 Message = $"«{resource.Name}» ble tildelt behovet «{need.Name}» ({quantity} stk).",
                 CreatedAt = allocated
             };
-            var tilbake = new Notification
+            var returnedNotice = new Notification
             {
                 UserId = resource.UserId!,
                 Message = $"«{resource.Name}» er levert tilbake. Behovet «{need.Name}» er løst.",
                 CreatedAt = returned
             };
 
-            tildelt.MarkAsRead();
-            tilbake.MarkAsRead();
-            context.Notifications.AddRange(tildelt, tilbake);
+            allocatedNotice.MarkAsRead();
+            returnedNotice.MarkAsRead();
+            context.Notifications.AddRange(allocatedNotice, returnedNotice);
         }
 
         /// <summary>
