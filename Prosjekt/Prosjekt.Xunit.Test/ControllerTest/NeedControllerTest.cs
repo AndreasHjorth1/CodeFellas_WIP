@@ -324,7 +324,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             var resources = new FakeResourceRepository();
             resources.Resources.Add(new Resource
             {
-                Id = 5, Name = "Aggregat", Category = "Tool", IsAvailable = true, Quantity = 1,
+                Id = 5, Name = "Aggregat", Category = "Tool", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Quantity = 1,
                 UserId = "user-2", Coords = new Coordinates(58.15, 8.0)
             });
             var users = new FakeUserRepository();
@@ -532,6 +532,31 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.True(controller.ModelState.ContainsKey(nameof(NeedViewModel.Status)));
             Assert.Equal(EntryStatus.Assigned, needs.Needs.Single().Status);
             Assert.Single(await allocations.GetAllAsync());
+        }
+
+        [Theory]
+        [InlineData(EntryStatus.UnderReview)]
+        [InlineData(EntryStatus.Resolved)]
+        public async Task Edit_Post_ToAssignedWithoutAllocations_ReturnsViewWithErrorAndKeepsStatus(EntryStatus fra)
+        {
+            var needs = new FakeNeedRepository();
+            needs.Needs.Add(new Need { Id = 1, Name = "Vann", Status = fra, Coords = new Coordinates(58.1467, 7.9956) });
+            var controller = new NeedController(needs, new FakeResourceRepository(), new FakeAllocationRepository(), new FakeNotificationRepository(), new FakeUserRepository());
+            var model = new NeedViewModel
+            {
+                Id = 1,
+                Name = "Vann",
+                Status = EntryStatus.Assigned,
+                Latitude = 58.1467,
+                Longitude = 7.9956,
+                Deadline = new DateTime(2026, 12, 1, 12, 0, 0), Importance = ImportanceLevel.Planned
+            };
+
+            var result = await controller.Edit(1, model);
+
+            Assert.IsType<ViewResult>(result);
+            Assert.True(controller.ModelState.ContainsKey(nameof(NeedViewModel.Status)));
+            Assert.Equal(fra, needs.Needs.Single().Status);
         }
 
         [Fact]
@@ -871,7 +896,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             var needs = new FakeNeedRepository();
             needs.Needs.Add(new Need { Id = 1, Name = "Vann", Status = EntryStatus.Resolved, Coords = new Coordinates(58.1467, 7.9956) });
             var resources = new FakeResourceRepository();
-            resources.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Quantity = 2, IsAvailable = true, Coords = new Coordinates(58.1467, 7.9956) });
+            resources.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Quantity = 2, IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Coords = new Coordinates(58.1467, 7.9956) });
             var allocations = new FakeAllocationRepository();
             var notifications = new FakeNotificationRepository();
             var controller = new NeedController(needs, resources, allocations, notifications, new FakeUserRepository())
@@ -895,7 +920,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             var needs = new FakeNeedRepository();
             needs.Needs.Add(new Need { Id = 1, Name = "Vann", Coords = new Coordinates(58.1467, 7.9956) });
             var resources = new FakeResourceRepository();
-            resources.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Quantity = 2, IsAvailable = true, Coords = new Coordinates(58.1467, 7.9956) });
+            resources.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Quantity = 2, IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Coords = new Coordinates(58.1467, 7.9956) });
             var allocations = new FakeAllocationRepository();
             var controller = new NeedController(needs, resources, allocations, new FakeNotificationRepository(), new FakeUserRepository());
 
@@ -903,6 +928,43 @@ namespace Prosjekt.Xunit.Test.ControllerTest
 
             Assert.Single(await allocations.GetAllAsync());
             Assert.Equal(EntryStatus.Assigned, needs.Needs.Single().Status);
+        }
+
+        [Fact]
+        public async Task Allocate_ExpiredResource_AddsNothingAndShowsError()
+        {
+            var needs = new FakeNeedRepository();
+            needs.Needs.Add(new Need { Id = 1, Name = "Vann", Coords = new Coordinates(58.1467, 7.9956) });
+            var resources = new FakeResourceRepository();
+            resources.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Quantity = 2, IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(-1), Coords = new Coordinates(58.1467, 7.9956) });
+            var allocations = new FakeAllocationRepository();
+            var controller = new NeedController(needs, resources, allocations, new FakeNotificationRepository(), new FakeUserRepository())
+            {
+                TempData = new TempDataDictionary(new DefaultHttpContext(), new EmptyTempDataProvider())
+            };
+
+            var result = await controller.Allocate(1, 1, 1);
+
+            Assert.Equal("Match", Assert.IsType<RedirectToActionResult>(result).ActionName);
+            Assert.Empty(await allocations.GetAllAsync());
+            Assert.Equal(EntryStatus.New, needs.Needs.Single().Status);
+            Assert.NotNull(controller.TempData["Error"]);
+        }
+
+        [Fact]
+        public async Task Match_DoesNotShowExpiredResources()
+        {
+            var needs = new FakeNeedRepository();
+            needs.Needs.Add(new Need { Id = 1, Name = "Vann", Category = "Other", Coords = new Coordinates(58.1467, 7.9956) });
+            var resources = new FakeResourceRepository();
+            resources.Resources.Add(new Resource { Id = 1, Name = "Utløpt", Category = "Tool", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(-1), Coords = new Coordinates(58.15, 8.0) });
+            resources.Resources.Add(new Resource { Id = 2, Name = "Ledig", Category = "Tool", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(1), Coords = new Coordinates(58.15, 8.0) });
+            var controller = new NeedController(needs, resources, new FakeAllocationRepository(), new FakeNotificationRepository(), new FakeUserRepository());
+
+            var result = await controller.Match(1);
+
+            var matches = Assert.IsType<List<ResourceMatchViewModel>>(Assert.IsType<ViewResult>(result).Model);
+            Assert.Equal("Ledig", Assert.Single(matches).Name);
         }
 
         [Fact]
@@ -1040,6 +1102,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Name = "Aggregat",
                 Quantity = 2,
                 IsAvailable = true,
+                AvailableTo = DateTime.UtcNow.AddDays(7),
                 UserId = "eier-1",
                 Coords = new Coordinates(58.1467, 7.9956)
             });
@@ -1071,6 +1134,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 Name = "Aggregat",
                 Quantity = 2,
                 IsAvailable = true,
+                AvailableTo = DateTime.UtcNow.AddDays(7),
                 Coords = new Coordinates(58.1467, 7.9956)
             });
             var notifications = new FakeNotificationRepository();

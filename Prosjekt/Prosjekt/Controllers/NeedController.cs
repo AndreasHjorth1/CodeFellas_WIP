@@ -207,7 +207,20 @@ namespace Prosjekt.Controllers
                 return View(model);
             }
 
-            var blirLost = existingNeed.Status != EntryStatus.Resolved && model.Status == EntryStatus.Resolved;
+            /// <summary>
+            /// Tildelt settes når ressurser tildeles under «Finn ressurser». Uten tildelinger
+            /// ville behovet stått som Tildelt selv om ingen ressurs er på vei.
+            /// </summary>
+            if (model.Status == EntryStatus.Assigned && existingNeed.Status != EntryStatus.Assigned
+                && !(await _allocationRepo.GetByNeedAsync(id)).Any())
+            {
+                ModelState.AddModelError(nameof(model.Status), existingNeed.Status == EntryStatus.Resolved
+                    ? "Behovet er løst. Gjenåpne det under «Finn ressurser» og tildel ressurser der."
+                    : "Behovet har ingen tildelte ressurser. Tildel ressurser under «Finn ressurser», så blir det satt til Tildelt.");
+                return View(model);
+            }
+
+            var blirLost =existingNeed.Status != EntryStatus.Resolved && model.Status == EntryStatus.Resolved;
 
             existingNeed.Name = model.Name;
             existingNeed.Description = model.Description;
@@ -333,7 +346,7 @@ namespace Prosjekt.Controllers
             var ownerNames = await _userRepo.GetFullNamesAsync(all.Select(r => r.UserId));
 
             var matches = all
-                .Where(r => r.IsAvailable)
+                .Where(r => r.IsAvailable && !r.IsExpired)
                 .Where(r => Enum.TryParse<ResourceViewModel.ResourceType>(r.Category, out var rt)
                             && wanted.Contains(rt))
                 .Select(r => new ResourceMatchViewModel
@@ -395,6 +408,12 @@ namespace Prosjekt.Controllers
             if (!resource.IsAvailable)
             {
                 TempData["Error"] = $"{resource.Name} er ikke tilgjengelig.";
+                return RedirectToAction(nameof(Match), new { id = needId });
+            }
+
+            if (resource.IsExpired)
+            {
+                TempData["Error"] = $"{resource.Name} er ikke tilgjengelig lenger. Tilgjengelighetsperioden er over.";
                 return RedirectToAction(nameof(Match), new { id = needId });
             }
 

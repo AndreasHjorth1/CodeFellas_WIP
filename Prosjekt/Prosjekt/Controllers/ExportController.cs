@@ -149,7 +149,7 @@ namespace Prosjekt.Controllers
         {
             var all = await _resourceRepo.GetAllAsync();
             return all
-                .Where(r => !onlyAvailable || r.IsAvailable)
+                .Where(r => !onlyAvailable || (r.IsAvailable && !r.IsExpired))
                 .OrderBy(r => r.Id)
                 .ToList();
         }

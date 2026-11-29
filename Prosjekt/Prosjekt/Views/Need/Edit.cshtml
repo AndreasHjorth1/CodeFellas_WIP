@@ -443,10 +443,11 @@
                         <button type="button" data-status="@verdi"
                                 class="@(verdi == Model.Status ? "active" : "")"
                                 aria-pressed="@(verdi == Model.Status ? "true" : "false")"
-                                disabled="@(!EntryStatusFlow.CanMove(Model.Status, verdi))">@navn</button>
+                                disabled="@(!EntryStatusFlow.CanMove(Model.Status, verdi)
+                                            || (verdi == EntryStatus.Assigned && Model.Status != EntryStatus.Assigned))">@navn</button>
                     }
                 </div>
-                <p class="status-hint">Status kan bare flyttes ett steg om gangen.</p>
+                <p class="status-hint">Status kan bare flyttes ett steg om gangen. Tildelt settes når du tildeler ressurser under «Finn ressurser».</p>
                 <span asp-validation-for="Status" class="text-danger small"></span>
 
                 <input asp-for="Latitude" id="Latitude" type="hidden" />
