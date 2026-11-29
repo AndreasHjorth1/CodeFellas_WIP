@@ -9,21 +9,21 @@ namespace Prosjekt.Models.ModelView.ResourceType
             [Display(Name = "Annet")]
             Other = 0,
             [Display(Name = "Bil")]
-            Car = 1,
+            Car,
             [Display(Name = "Buss")]
-            Bus = 2,
+            Bus,
             [Display(Name = "Sykkel")]
-            Bicycle = 3,
+            Bicycle,
             [Display(Name = "Motorsykkel")]
-            Motorcycle = 4,
+            Motorcycle,
             [Display(Name = "Traktor")]
-            Tractor = 5,
+            Tractor,
             [Display(Name = "Lastebil")]
-            Truck = 6,
+            Truck,
             [Display(Name = "Doser")]
-            Dozer = 7,
+            Dozer,
             [Display(Name = "Gravemaskin")]
-            Excavator = 8
+            Excavator
         }
 
         [Display(Name = "Kjøretøytype")]

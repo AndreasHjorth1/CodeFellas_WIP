@@ -9,21 +9,21 @@ namespace Prosjekt.Models.ModelView.ResourceType
             [Display(Name = "Annet")]
             Other = 0,
             [Display(Name = "Treverk (meter)")]
-            Wood = 1,
+            Wood,
             [Display(Name = "Metall (kg)")]
-            Metal = 2,
+            Metal,
             [Display(Name = "Plast (kg)")]
-            Plastic = 3,
+            Plastic,
             [Display(Name = "Glass (m*2)")]
-            Glass = 4,
+            Glass,
             [Display(Name = "Grus (Kg)")]
-            Gravel = 5,
+            Gravel,
             [Display(Name = "Stein (Kg)")]
-            Stone = 6,
+            Stone,
             [Display(Name = "Jord (Kg)")]
-            Soil = 7,
+            Soil,
             [Display(Name = "Sand (Kg)")]
-            Sand = 8
+            Sand
         }
 
         [Display(Name = "Materialtype")]

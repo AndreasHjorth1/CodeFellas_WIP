@@ -9,9 +9,9 @@ namespace Prosjekt.Models.ModelView.ResourceType
             [Display(Name = "Ikke valgt")]
             Undefined = 0,
             [Display(Name = "Vann (liter)")]
-            Water = 1,
+            Water,
             [Display(Name = "Mat (1 porsjon)")]
-            FoodOnePortion = 2
+            FoodOnePortion
         }
 
         [Display(Name = "Provisjonstype")]

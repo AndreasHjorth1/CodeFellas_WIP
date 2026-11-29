@@ -10,9 +10,9 @@ namespace Prosjekt.Models.ModelView
         [Display(Name = "Ikke valgt")]
         Undefined = 0,
         [Display(Name = "Akutt behov")]
-        Acute = 1,
+        Acute,
         [Display(Name = "Planlagt behov")]
-        Planned = 2,
+        Planned,
     }
     public class NeedCreatorViewModel
     {

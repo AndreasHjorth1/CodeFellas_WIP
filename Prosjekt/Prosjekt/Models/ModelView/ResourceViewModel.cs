@@ -24,17 +24,17 @@ namespace Prosjekt.Models.ModelView
             [Display(Name = "Annet")]
             Other = 0,
             [Display(Name = "Provisjon")]
-            Provision = 1,
+            Provision,
             [Display(Name = "Klær")]
-            Clothing = 2,
+            Clothing,
             [Display(Name = "Verktøy")]
-            Tool = 3,
+            Tool,
             [Display(Name = "Kjøretøy")]
-            Vehicle = 4,
+            Vehicle,
             [Display(Name = "Materialer")]
-            Materials = 5,
+            Materials,
             [Display(Name = "Kompetanse")]
-            Competence = 6,
+            Competence,
         }
 
         [Display(Name = "Navn")]

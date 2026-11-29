@@ -37,34 +37,34 @@ namespace Prosjekt.Models.ModelView
             Other = 0,
 
             [Display(Name = "Mat/Vann")]
-            Food = 1,
+            Food,
 
             [Display(Name = "Medisiner")]
-            Medicine = 2,
+            Medicine,
 
             [Display(Name = "Transport")]
-            Transport = 3,
+            Transport,
 
             [Display(Name = "Strøm/aggregat")]
-            PowerGenerator = 4,
+            PowerGenerator,
 
             [Display(Name = "Snørydding")]
-            SnowRemoval = 5,
+            SnowRemoval,
 
             [Display(Name = "Sand/grus")]
-            SandGravel = 6,
+            SandGravel,
 
             [Display(Name = "Maskiner")]
-            Machinery = 7,
+            Machinery,
 
             [Display(Name = "Evakuering")]
-            Evacuation = 8,
+            Evacuation,
 
             [Display(Name = "Samband")]
-            Communication = 9,
+            Communication,
 
             [Display(Name = "Mannskap")]
-            Personnel = 10
+            Personnel
         }
 
         [Display(Name = "Behovstype")]

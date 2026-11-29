@@ -9,13 +9,13 @@ namespace Prosjekt.Models.ModelView.ResourceType
             [Display(Name = "Annet")]
             Other = 0,
             [Display(Name = "Håndverktøy")]
-            HandTool = 1,
+            HandTool,
             [Display(Name = "Elektroverktøy")]
-            PowerTool = 2,
+            PowerTool,
             [Display(Name = "Hageverktøy")]
-            GardenTool = 3,
+            GardenTool,
             [Display(Name = "Måleverktøy")]
-            MeasuringTool = 4
+            MeasuringTool
         }
 
         [Display(Name = "Verktøystype")]

@@ -11,7 +11,7 @@ namespace Prosjekt.Models.ModelView.ResourceType
         public enum CompetenceType
         {
             [Display(Name = "Helse og omsorg")]
-            Health,
+            Health = 0,
             [Display(Name = "Bygg og anlegg")]
             Construction,
             [Display(Name = "Transport og sjåfør")]
