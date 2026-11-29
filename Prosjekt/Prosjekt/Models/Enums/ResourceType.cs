@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Prosjekt.Models.Enums;
 
+/// <summary>
+/// Rekkefølgen må stemme med resourceTypes i wwwroot/js/map-symbols.js.
+/// </summary>
 public enum ResourceType
 {
     [Display(Name = "Annet")]

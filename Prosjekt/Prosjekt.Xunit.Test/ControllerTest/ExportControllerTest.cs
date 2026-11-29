@@ -46,6 +46,18 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         }
 
         [Fact]
+        public async Task ResourcesCsv_Competence_HasNorwegianCategory()
+        {
+            var repo = new FakeResourceRepository();
+            repo.Resources.Add(new Resource { Id = 1, Name = "Sykepleier", Category = "Competence", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Quantity = 1, PhoneNumber = "98765432", Coords = new Coordinates(58.1467, 7.9956) });
+            var controller = new ExportController(repo, new FakeNeedRepository());
+
+            var text = System.Text.Encoding.UTF8.GetString(Assert.IsType<FileContentResult>(await controller.ResourcesCsv()).FileContents);
+
+            Assert.Contains("1;Sykepleier;Kompetanse;1;Ja;98765432", text);
+        }
+
+        [Fact]
         public async Task ResourcesCsv_AllResources_IncludesUnavailable()
         {
             var repo = new FakeResourceRepository();

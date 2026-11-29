@@ -179,6 +179,7 @@ namespace Prosjekt.Controllers
             nameof(ResourceType.Tool) => "Verktøy",
             nameof(ResourceType.Vehicle) => "Kjøretøy",
             nameof(ResourceType.Materials) => "Materialer",
+            nameof(ResourceType.Competence) => "Kompetanse",
             _ => "Annet"
         };
 
