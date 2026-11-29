@@ -26,6 +26,13 @@ var Mapdb = mariadb.AddDatabase("Mapdb")
           GRANT SELECT, INSERT, UPDATE, DELETE ON `Mapdb`.* TO 'appbruker'@'%';
           """);
 
+/// <summary>
+/// Tilkoblingsstreng for appbruker. Appen bruker denne til alt vanlig arbeid.
+/// Root (Mapdb) brukes bare til migreringer ved oppstart.
+/// </summary>
+var MapdbApp = builder.AddConnectionString("MapdbApp", ReferenceExpression.Create(
+    $"Server={mariadb.Resource.Host};Port={mariadb.Resource.Port};User ID=appbruker;Password={appPassord};Database=Mapdb"));
+
 var prosjekt = builder.AddDockerfile(
     "Prosjekt",
     "..",
@@ -34,6 +41,11 @@ var prosjekt = builder.AddDockerfile(
         port: 5027,
         targetPort: 8080)
     .WithReference(Mapdb)
+    .WithReference(MapdbApp)
+    /// <summary>
+    /// Venter til databasen er klar, så appbruker finnes før appen kobler til
+    /// </summary>
+    .WaitFor(Mapdb)
     /// <summary>
     /// Seeder testbrukere og testdata ved lokal kjøring via Aspire
     /// </summary>
