@@ -100,6 +100,12 @@ namespace Prosjekt.Controllers
                 return View("Index", model);
             }
 
+            if (!string.IsNullOrWhiteSpace(model.AreaGeoJson) && GeoJson.ParseArea(model.AreaGeoJson) == null)
+            {
+                ModelState.AddModelError(nameof(model.AreaGeoJson), "Området på kartet er ugyldig. Tegn det på nytt.");
+                return View("Index", model);
+            }
+
             foreach (var baseNeed in model.NeedList.Where(n => !string.IsNullOrWhiteSpace(n.Name)))
             {
                 var needEntity = new Need
@@ -178,6 +184,12 @@ namespace Prosjekt.Controllers
             if (model.Importance == ImportanceLevel.Undefined)
             {
                 ModelState.AddModelError(nameof(model.Importance), "Du må velge om behovet er akutt eller planlagt.");
+                return View(model);
+            }
+
+            if (!string.IsNullOrWhiteSpace(model.AreaGeoJson) && GeoJson.ParseArea(model.AreaGeoJson) == null)
+            {
+                ModelState.AddModelError(nameof(model.AreaGeoJson), "Området på kartet er ugyldig. Tegn det på nytt.");
                 return View(model);
             }
 

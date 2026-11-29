@@ -153,6 +153,79 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Equal("user-1", savedNeed.UserId);
         }
 
+        [Theory]
+        [InlineData("{tull")]
+        [InlineData("[]")]
+        [InlineData("\"bare tekst\"")]
+        [InlineData("{\"a\":1}")]
+        [InlineData("{\"type\":\"Polygon\",\"coordinates\":[]}")]
+        [InlineData("{\"type\":\"Feature\",\"properties\":{},\"geometry\":null}")]
+        public async Task Create_InvalidArea_ReturnsIndexWithErrorAndSavesNothing(string area)
+        {
+            var repo = new FakeNeedRepository();
+            var controller = CreateSignedInController(repo, isAdmin: true);
+            var model = new NeedCreatorViewModel
+            {
+                NeedList = new List<NeedViewModel> { new NeedViewModel { Name = "Vann" } },
+                Latitude = 58.1467,
+                Longitude = 7.9956,
+                Deadline = new DateTime(2026, 12, 1, 12, 0, 0), Importance = ImportanceLevel.Planned,
+                AreaGeoJson = area
+            };
+
+            var result = await controller.Create(model);
+
+            Assert.Equal("Index", Assert.IsType<ViewResult>(result).ViewName);
+            Assert.True(controller.ModelState.ContainsKey(nameof(NeedCreatorViewModel.AreaGeoJson)));
+            Assert.Empty(repo.Needs);
+        }
+
+        [Fact]
+        public async Task Create_ValidArea_SavesArea()
+        {
+            const string area = "{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[7.99,58.14],[8.00,58.14],[8.00,58.15],[7.99,58.14]]]}}";
+            var repo = new FakeNeedRepository();
+            var controller = CreateSignedInController(repo, isAdmin: true);
+            var model = new NeedCreatorViewModel
+            {
+                NeedList = new List<NeedViewModel> { new NeedViewModel { Name = "Vann" } },
+                Latitude = 58.1467,
+                Longitude = 7.9956,
+                Deadline = new DateTime(2026, 12, 1, 12, 0, 0), Importance = ImportanceLevel.Planned,
+                AreaGeoJson = area
+            };
+
+            await controller.Create(model);
+
+            Assert.Equal(area, Assert.Single(repo.Needs).AreaGeoJson);
+        }
+
+        [Theory]
+        [InlineData("{tull")]
+        [InlineData("{\"type\":\"Polygon\",\"coordinates\":[]}")]
+        public async Task Edit_Post_InvalidArea_ReturnsViewWithErrorAndKeepsOldArea(string area)
+        {
+            var repo = new FakeNeedRepository();
+            repo.Needs.Add(new Need { Id = 1, Name = "Vann", AreaGeoJson = null, Coords = new Coordinates(58.1467, 7.9956) });
+            var controller = new NeedController(repo, new FakeResourceRepository(), new FakeAllocationRepository(), new FakeNotificationRepository(), new FakeUserRepository());
+            var model = new NeedViewModel
+            {
+                Id = 1,
+                Name = "Mat",
+                Latitude = 58.1467,
+                Longitude = 7.9956,
+                Deadline = new DateTime(2026, 12, 1, 12, 0, 0), Importance = ImportanceLevel.Planned,
+                AreaGeoJson = area
+            };
+
+            var result = await controller.Edit(1, model);
+
+            Assert.IsType<ViewResult>(result);
+            Assert.True(controller.ModelState.ContainsKey(nameof(NeedViewModel.AreaGeoJson)));
+            Assert.Null(repo.Needs.Single().AreaGeoJson);
+            Assert.Equal("Vann", repo.Needs.Single().Name);
+        }
+
         [Fact]
         public async Task Create_MissingDeadlineOnRow_StillSavesNeed()
         {

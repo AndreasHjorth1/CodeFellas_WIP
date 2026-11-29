@@ -528,10 +528,17 @@
         const areaSymbol = createNeedAreaSymbol(map);
 
         var omradeJson = @Json.Serialize(Model.AreaGeoJson);
+        var eksisterende = null;
         if (omradeJson) {
-            var eksisterende = L.geoJSON(JSON.parse(omradeJson), {
-                style: { color: hentFarge(), weight: 2, fillOpacity: 0.15 }
-            });
+            try {
+                eksisterende = L.geoJSON(JSON.parse(omradeJson), {
+                    style: { color: hentFarge(), weight: 2, fillOpacity: 0.15 }
+                });
+            } catch (err) {
+                console.error('Feil ved innlasting av området:', err);
+            }
+        }
+        if (eksisterende) {
             eksisterende.eachLayer(function (l) { drawnItems.addLayer(l); });
             map.fitBounds(eksisterende.getBounds(), { padding: [20, 20] });
         } else if (harPosisjon) {
