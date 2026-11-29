@@ -48,30 +48,33 @@ namespace Prosjekt.Controllers
             }
 
             var user = await userManager.FindByEmailAsync(model.Email);
-            if (user is not null)
+            if (user is null)
             {
-                var result = await signInManager.PasswordSignInAsync(
-                    user,
-                    model.Password,
-                    model.RememberMe,
-                    lockoutOnFailure: true);
-                if (result.Succeeded)
-                {
-                    /// <summary>
-                    /// Ressursgivere startet på oversikts-siden
-                    /// </summary>
-                    if (!Url.IsLocalUrl(model.ReturnUrl)
-                        && !await userManager.IsInRoleAsync(user, RoleNames.Admin)
-                        && !await userManager.IsInRoleAsync(user, RoleNames.Coordinator))
-                    {
-                        return RedirectToAction("Overview", "Resource");
-                    }
-                    return RedirectToLocalUrl(model.ReturnUrl);
-                }
+                ModelState.AddModelError(string.Empty, "Ugyldig e-post eller passord.");
+                return View(model);
             }
 
-            ModelState.AddModelError(string.Empty, "Ugyldig e-post eller passord.");
-            return View(model);
+            var result = await signInManager.PasswordSignInAsync(
+                user,
+                model.Password,
+                model.RememberMe,
+                lockoutOnFailure: true);
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, "Ugyldig e-post eller passord.");
+                return View(model);
+            }
+
+            /// <summary>
+            /// Ressursgivere startet på oversikts-siden
+            /// </summary>
+            if (!Url.IsLocalUrl(model.ReturnUrl)
+                && !await userManager.IsInRoleAsync(user, RoleNames.Admin)
+                && !await userManager.IsInRoleAsync(user, RoleNames.Coordinator))
+            {
+                return RedirectToAction("Overview", "Resource");
+            }
+            return RedirectToLocalUrl(model.ReturnUrl);
         }
 
 
