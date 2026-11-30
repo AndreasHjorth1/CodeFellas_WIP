@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Prosjekt.Models.Enums;
 
-namespace Prosjekt.Models.ModelView
+namespace Prosjekt.Models.ViewModels
 {
     public class NeedViewModel
     {
@@ -27,45 +27,6 @@ namespace Prosjekt.Models.ModelView
         [Display(Name = "Beskrivelse")]
         [Required(ErrorMessage = "Beskrivelse må fylles ut.")]
         public string Description { get; init; } = string.Empty;
-
-        /// <summary>
-        /// Rekkefølgen må stemme med needTypes i wwwroot/js/map-symbols.js.
-        /// </summary>
-        public enum NeedType
-        {
-            [Display(Name = "Annet")]
-            Other = 0,
-
-            [Display(Name = "Mat/Vann")]
-            Food = 1,
-
-            [Display(Name = "Medisiner")]
-            Medicine = 2,
-
-            [Display(Name = "Transport")]
-            Transport = 3,
-
-            [Display(Name = "Strøm/aggregat")]
-            PowerGenerator = 4,
-
-            [Display(Name = "Snørydding")]
-            SnowRemoval = 5,
-
-            [Display(Name = "Sand/grus")]
-            SandGravel = 6,
-
-            [Display(Name = "Maskiner")]
-            Machinery = 7,
-
-            [Display(Name = "Evakuering")]
-            Evacuation = 8,
-
-            [Display(Name = "Samband")]
-            Communication = 9,
-
-            [Display(Name = "Mannskap")]
-            Personnel = 10
-        }
 
         [Display(Name = "Behovstype")]
         public NeedType Type { get; init; } = NeedType.Other;

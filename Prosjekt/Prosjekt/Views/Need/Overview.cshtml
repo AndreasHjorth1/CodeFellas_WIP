@@ -1,7 +1,7 @@
 <link rel="stylesheet" href="~/css/map-symbols.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/lib/leaflet-markercluster/MarkerCluster.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/lib/leaflet-markercluster/MarkerCluster.Default.css" asp-append-version="true" />
-@using Prosjekt.Models.ModelView
+@using Prosjekt.Models.ViewModels
 @using Prosjekt.Models.Enums
 @using Prosjekt.Utils
 @model List<NeedViewModel>
@@ -14,18 +14,18 @@
 }
 
 @functions {
-    string OversettNeedType(NeedViewModel.NeedType type) => type switch
+    string OversettNeedType(NeedType type) => type switch
     {
-        NeedViewModel.NeedType.Food => "Mat/Vann",
-        NeedViewModel.NeedType.Medicine => "Medisiner",
-        NeedViewModel.NeedType.Transport => "Transport",
-        NeedViewModel.NeedType.PowerGenerator => "Strøm/aggregat",
-        NeedViewModel.NeedType.SnowRemoval => "Snørydding",
-        NeedViewModel.NeedType.SandGravel => "Sand/grus",
-        NeedViewModel.NeedType.Machinery => "Maskiner",
-        NeedViewModel.NeedType.Evacuation => "Evakuering",
-        NeedViewModel.NeedType.Communication => "Samband",
-        NeedViewModel.NeedType.Personnel => "Mannskap",
+        NeedType.Food => "Mat/Vann",
+        NeedType.Medicine => "Medisiner",
+        NeedType.Transport => "Transport",
+        NeedType.PowerGenerator => "Strøm/aggregat",
+        NeedType.SnowRemoval => "Snørydding",
+        NeedType.SandGravel => "Sand/grus",
+        NeedType.Machinery => "Maskiner",
+        NeedType.Evacuation => "Evakuering",
+        NeedType.Communication => "Samband",
+        NeedType.Personnel => "Mannskap",
         _ => "Annet"
     };
 
@@ -689,7 +689,7 @@
                                 <label class="filter-label" for="kategoriFilter">Kategori</label>
                                 <select id="kategoriFilter" class="form-select form-select-sm">
                                     <option value="">Alle kategorier</option>
-                                    @foreach (var t in Enum.GetValues<NeedViewModel.NeedType>().OrderBy(t => t == NeedViewModel.NeedType.Other))
+                                    @foreach (var t in Enum.GetValues<NeedType>().OrderBy(t => t == NeedType.Other))
                                     {
                                         <option value="@((int)t)">@OversettNeedType(t)</option>
                                     }

@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Prosjekt.Controllers;
-using Prosjekt.Models.ModelView;
+using Prosjekt.Models.ViewModels;
 using Xunit;
 
 namespace Prosjekt.Xunit

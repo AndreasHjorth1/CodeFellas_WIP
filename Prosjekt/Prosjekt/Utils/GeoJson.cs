@@ -24,13 +24,12 @@ namespace Prosjekt.Utils
             Converters = { new GeoJsonConverterFactory() }
         };
 
-        /// GeoJSON bruker rekkefølgen lengdegrad, breddegrad
         public static Point Point(double latitude, double longitude) =>
             Factory.CreatePoint(new Coordinate(longitude, latitude));
 
         /// <summary>
         /// Leser et tegnet område. Leaflet lagrer en hel Feature, men en ren geometri godtas også.
-        /// Gir null hvis området mangler eller ikke er gyldig GeoJSON.
+        /// Gir null hvis området mangler, ikke er gyldig GeoJSON eller ikke har koordinater.
         /// </summary>
         public static Geometry? ParseArea(string? areaGeoJson)
         {
@@ -39,15 +38,19 @@ namespace Prosjekt.Utils
             try
             {
                 using var doc = JsonDocument.Parse(areaGeoJson);
+                if (doc.RootElement.ValueKind != JsonValueKind.Object) return null;
+
                 var isFeature = doc.RootElement.TryGetProperty("type", out var type)
+                    && type.ValueKind == JsonValueKind.String
                     && type.GetString() == "Feature";
 
-                // Feature må leses som IFeature, ellers feiler biblioteket
-                return isFeature
+                var geometry = isFeature
                     ? doc.RootElement.Deserialize<IFeature>(Options)?.Geometry
                     : doc.RootElement.Deserialize<Geometry>(Options);
+
+                return geometry is { IsEmpty: false } ? geometry : null;
             }
-            catch (JsonException)
+            catch (Exception e) when (e is JsonException or InvalidOperationException or ArgumentException or NotSupportedException)
             {
                 return null;
             }

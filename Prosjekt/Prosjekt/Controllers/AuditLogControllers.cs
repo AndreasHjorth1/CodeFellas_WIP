@@ -26,8 +26,8 @@ namespace Prosjekt.Controllers
                 .ToListAsync();
 
             /// <summary>
-            /// Loggen lagrer bare ID-er. Her slås navnet på brukerne og behovene opp,
-            /// så siden kan vise hvem og hva. Slettede behov og brukere finnes ikke lenger og får ikke navn.
+            /// Loggen lagrer bare ID-er. Her slås navnet på brukerne og behovene opp, så siden kan vise hvem og hva.
+            /// Slettede behov og brukere finnes ikke lenger og får ikke navn.
             /// </summary>
             var userIds = logs
                 .Where(log => log.UserId != null)

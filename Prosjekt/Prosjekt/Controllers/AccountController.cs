@@ -7,7 +7,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using Prosjekt.Models.Authorization;
 using Prosjekt.Models.Entities;
-using Prosjekt.Models.ModelView.Account;
+using Prosjekt.Models.ViewModels.Account;
 
 namespace Prosjekt.Controllers
 {
@@ -215,10 +215,9 @@ namespace Prosjekt.Controllers
                     $"Tilbakestill passord ved å <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>klikke her</a>.");
             }
 
-            /// <summary>   
-            /// Ber en innlogget bruker om nytt passord (fra Min profil), logges de ut og må logge inn igjen
             /// <summary>
-           
+            /// Ber en innlogget bruker om nytt passord (fra Min profil), logges de ut og må logge inn igjen
+            /// </summary>
             if (signInManager.IsSignedIn(User))
             {
                 await signInManager.SignOutAsync();

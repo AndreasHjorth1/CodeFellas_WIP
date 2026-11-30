@@ -1,6 +1,6 @@
 ﻿using Prosjekt.Models.Entities;
 
-namespace Prosjekt.Models.ModelView
+namespace Prosjekt.Models.ViewModels
 {
     /// <summary>
     /// Varslene til brukeren, og hvilke av dem som var uleste da siden ble åpnet.

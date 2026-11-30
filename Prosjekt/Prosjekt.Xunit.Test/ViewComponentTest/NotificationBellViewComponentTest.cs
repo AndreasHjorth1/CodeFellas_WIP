@@ -24,7 +24,6 @@ namespace Prosjekt.Xunit.Test.ViewComponentTest
         [Fact]
         public async Task InvokeAsync_SignedIn_ReturnsUnreadCount()
         {
-            // Arrange
             var repo = new FakeNotificationRepository();
             repo.Notifications.Add(new Notification { Id = 1, UserId = "user-1", Message = "Ulest" });
             repo.Notifications.Add(new Notification { Id = 2, UserId = "user-1", Message = "Ulest" });
@@ -37,10 +36,8 @@ namespace Prosjekt.Xunit.Test.ViewComponentTest
                 new[] { new Claim(ClaimTypes.NameIdentifier, "user-1") }, "Test"));
             var component = CreateComponent(repo, user);
 
-            // Act
             var result = await component.InvokeAsync();
 
-            // Assert
             var view = Assert.IsType<ViewViewComponentResult>(result);
             Assert.Equal(2, view.ViewData!.Model);
         }
@@ -48,15 +45,12 @@ namespace Prosjekt.Xunit.Test.ViewComponentTest
         [Fact]
         public async Task InvokeAsync_NotSignedIn_ReturnsZero()
         {
-            // Arrange
             var repo = new FakeNotificationRepository();
             repo.Notifications.Add(new Notification { Id = 1, UserId = "user-1", Message = "Ulest" });
             var component = CreateComponent(repo, new ClaimsPrincipal(new ClaimsIdentity()));
 
-            // Act
             var result = await component.InvokeAsync();
 
-            // Assert
             var view = Assert.IsType<ViewViewComponentResult>(result);
             Assert.Equal(0, view.ViewData!.Model);
         }

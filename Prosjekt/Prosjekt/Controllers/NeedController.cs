@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Prosjekt.DataAccess.Repositories;
 using Prosjekt.Models.Entities;
-using Prosjekt.Models.ModelView;
+using Prosjekt.Models.ViewModels;
 using Prosjekt.Models.Authorization;
 using Prosjekt.Models.Enums;
 using Microsoft.AspNetCore.Authorization;
@@ -46,6 +46,13 @@ namespace Prosjekt.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(NeedCreatorViewModel model)
         {
+            if (model.NeedList is null)
+            {
+                model.NeedList = new List<NeedViewModel> { new() };
+                ModelState.AddModelError(nameof(model.NeedList), "Du må legge til minst ett behov.");
+                return View("Index", model);
+            }
+
             /// <summary>
             /// Radene sender ikke egen tidsfrist, bare den felles fristen.
             /// Derfor fjerner vi valideringen på Deadline for hver rad, ellers vil det alltid feile.
@@ -90,6 +97,12 @@ namespace Prosjekt.Controllers
             if (model.Importance == ImportanceLevel.Undefined)
             {
                 ModelState.AddModelError(nameof(model.Importance), "Du må velge om behovet er akutt eller planlagt.");
+                return View("Index", model);
+            }
+
+            if (!string.IsNullOrWhiteSpace(model.AreaGeoJson) && GeoJson.ParseArea(model.AreaGeoJson) == null)
+            {
+                ModelState.AddModelError(nameof(model.AreaGeoJson), "Området på kartet er ugyldig. Tegn det på nytt.");
                 return View("Index", model);
             }
 
@@ -174,6 +187,12 @@ namespace Prosjekt.Controllers
                 return View(model);
             }
 
+            if (!string.IsNullOrWhiteSpace(model.AreaGeoJson) && GeoJson.ParseArea(model.AreaGeoJson) == null)
+            {
+                ModelState.AddModelError(nameof(model.AreaGeoJson), "Området på kartet er ugyldig. Tegn det på nytt.");
+                return View(model);
+            }
+
             var existingNeed = await _repo.GetByIdAsync(id);
 
             if (existingNeed == null)
@@ -200,7 +219,20 @@ namespace Prosjekt.Controllers
                 return View(model);
             }
 
-            var blirLost = existingNeed.Status != EntryStatus.Resolved && model.Status == EntryStatus.Resolved;
+            /// <summary>
+            /// Tildelt settes når ressurser tildeles under «Finn ressurser». Uten tildelinger
+            /// ville behovet stått som Tildelt selv om ingen ressurs er på vei.
+            /// </summary>
+            if (model.Status == EntryStatus.Assigned && existingNeed.Status != EntryStatus.Assigned
+                && !(await _allocationRepo.GetByNeedAsync(id)).Any())
+            {
+                ModelState.AddModelError(nameof(model.Status), existingNeed.Status == EntryStatus.Resolved
+                    ? "Behovet er løst. Gjenåpne det under «Finn ressurser» og tildel ressurser der."
+                    : "Behovet har ingen tildelte ressurser. Tildel ressurser under «Finn ressurser», så blir det satt til Tildelt.");
+                return View(model);
+            }
+
+            var blirLost =existingNeed.Status != EntryStatus.Resolved && model.Status == EntryStatus.Resolved;
 
             existingNeed.Name = model.Name;
             existingNeed.Description = model.Description;
@@ -216,7 +248,9 @@ namespace Prosjekt.Controllers
 
             await _repo.UpdateAsync(existingNeed);
 
+            /// <summary>
             /// Samme som «Marker som løst»: ressursene leveres tilbake og eierne får beskjed
+            /// </summary>
             if (blirLost)
             {
                 await ReleaseAllocationsAsync(id, $"er levert tilbake. Behovet «{existingNeed.Name}» er løst.");
@@ -228,14 +262,15 @@ namespace Prosjekt.Controllers
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
-            // Må hentes før sletting, ellers vet vi ikke hvilke ressurser som var tildelt
+            /// <summary>
+            /// Må hentes før sletting, ellers vet vi ikke hvilke ressurser som var tildelt
+            /// </summary>
             var need = await _repo.GetByIdAsync(id);
             var allocations = await _allocationRepo.GetByNeedAsync(id);
 
             await _repo.DeleteAsync(id);
             await _allocationRepo.DeleteByNeedAsync(id);
 
-            // Ressursene blir ledige igjen, og eierne får beskjed
             foreach (var resourceId in allocations.Select(a => a.ResourceId).Distinct())
             {
                 await UpdateAvailabilityAsync(resourceId);
@@ -266,7 +301,7 @@ namespace Prosjekt.Controllers
             var canSeePhone = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Coordinator);
             var needs = await _repo.GetAllAsync();
 
-            /// Hvor mange ulike ressurser hvert behov har fått tildelt, til «Trenger handling» på oversikten
+            // Count distinct resources assigned to each need for the overview's action indicator.
             var allocatedResourceCounts = (await _allocationRepo.GetAllAsync())
                 .GroupBy(a => a.NeedId)
                 .ToDictionary(g => g.Key, g => g.Select(a => a.ResourceId).Distinct().Count());
@@ -281,14 +316,13 @@ namespace Prosjekt.Controllers
                     { "name", n.Name },
                     { "phone", canSeePhone ? n.PhoneNumber : string.Empty },
                     { "description", n.Description },
-                    { "type", Enum.TryParse<NeedViewModel.NeedType>(n.Category, out var cat)
-                        ? cat : NeedViewModel.NeedType.Other },
+                    { "type", Enum.TryParse<NeedType>(n.Category, out var cat)
+                        ? cat : NeedType.Other },
                     { "importance", ParseImportance(n.Priority) },
                     { "status", n.Status },
                     { "latitude", n.Coords.Latitude },
                     { "longitude", n.Coords.Longitude },
                     { "areaSquareMeters", n.AreaSquareMeters },
-                    /// Fristen i norsk tid, f.eks. «2026-11-18T16:00». Tom hvis fristen ikke er satt.
                     { "deadline", n.NeededBy == default
                         ? string.Empty
                         : NorwegianTime.FromUtc(n.NeededBy).ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture) },
@@ -312,8 +346,8 @@ namespace Prosjekt.Controllers
                 return NotFound();
             }
 
-            var needType = Enum.TryParse<NeedViewModel.NeedType>(need.Category, out var nt)
-                ? nt : NeedViewModel.NeedType.Other;
+            var needType = Enum.TryParse<NeedType>(need.Category, out var nt)
+                ? nt : NeedType.Other;
 
             var wanted = CategoryMatching.MatchingResources(needType);
 
@@ -322,8 +356,8 @@ namespace Prosjekt.Controllers
             var ownerNames = await _userRepo.GetFullNamesAsync(all.Select(r => r.UserId));
 
             var matches = all
-                .Where(r => r.IsAvailable)
-                .Where(r => Enum.TryParse<ResourceViewModel.ResourceType>(r.Category, out var rt)
+                .Where(r => r.IsAvailable && !r.IsExpired)
+                .Where(r => Enum.TryParse<ResourceType>(r.Category, out var rt)
                             && wanted.Contains(rt))
                 .Select(r => new ResourceMatchViewModel
                 {
@@ -384,6 +418,12 @@ namespace Prosjekt.Controllers
             if (!resource.IsAvailable)
             {
                 TempData["Error"] = $"{resource.Name} er ikke tilgjengelig.";
+                return RedirectToAction(nameof(Match), new { id = needId });
+            }
+
+            if (resource.IsExpired)
+            {
+                TempData["Error"] = $"{resource.Name} er ikke tilgjengelig lenger. Tilgjengelighetsperioden er over.";
                 return RedirectToAction(nameof(Match), new { id = needId });
             }
 
@@ -506,7 +546,7 @@ namespace Prosjekt.Controllers
             Description = n.Description,
             Phone = n.PhoneNumber,
             ReportedBy = reportedBy,
-            Type = Enum.TryParse<NeedViewModel.NeedType>(n.Category, out var cat) ? cat : NeedViewModel.NeedType.Other,
+            Type = Enum.TryParse<NeedType>(n.Category, out var cat) ? cat : NeedType.Other,
             Importance = ParseImportance(n.Priority),
             Deadline = NorwegianTime.FromUtc(n.NeededBy),
             Status = n.Status,

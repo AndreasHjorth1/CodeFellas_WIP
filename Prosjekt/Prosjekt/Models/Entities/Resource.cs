@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using Prosjekt.Utils;
 
 namespace Prosjekt.Models.Entities
@@ -39,6 +40,12 @@ namespace Prosjekt.Models.Entities
         public DateTime AvailableFrom { get; set; }
 
         public DateTime AvailableTo { get; set; }
+
+        /// <summary>
+        /// Tilgjengelighetsperioden er over. Da kan ressursen ikke tildeles flere behov.
+        /// </summary>
+        [NotMapped]
+        public bool IsExpired => AvailableTo <= DateTime.UtcNow;
 
         public Coordinates Coords { get; set; }
 

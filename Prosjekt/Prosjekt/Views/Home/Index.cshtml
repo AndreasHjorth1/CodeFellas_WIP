@@ -1,6 +1,6 @@
 @using Prosjekt.Models.Authorization
 @using Prosjekt.Models.Enums
-@using Prosjekt.Models.ModelView
+@using Prosjekt.Models.ViewModels
 
 <link rel="stylesheet" href="~/css/map-symbols.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/lib/leaflet-markercluster/MarkerCluster.css" asp-append-version="true" />
@@ -16,8 +16,8 @@
         ViewData["Title"] = "Oversikt";
     }
 
-    var behovTyper = Html.GetEnumSelectList<NeedViewModel.NeedType>().ToDictionary(i => i.Value, i => i.Text);
-    var ressursTyper = Html.GetEnumSelectList<ResourceViewModel.ResourceType>().ToDictionary(i => i.Value, i => i.Text);
+    var behovTyper = Html.GetEnumSelectList<NeedType>().ToDictionary(i => i.Value, i => i.Text);
+    var ressursTyper = Html.GetEnumSelectList<ResourceType>().ToDictionary(i => i.Value, i => i.Text);
 }
 
 <style>
@@ -900,13 +900,13 @@
             <select id="kategoriFilter" class="form-select form-select-sm">
                 <option value="">Alle</option>
                 <optgroup label="Behov">
-                    @foreach (var i in Html.GetEnumSelectList<NeedViewModel.NeedType>().OrderBy(i => i.Value == ((int)NeedViewModel.NeedType.Other).ToString()))
+                    @foreach (var i in Html.GetEnumSelectList<NeedType>().OrderBy(i => i.Value == ((int)NeedType.Other).ToString()))
                     {
                         <option value="behov:@i.Value">@i.Text</option>
                     }
                 </optgroup>
                 <optgroup label="Ressurser">
-                    @foreach (var i in Html.GetEnumSelectList<ResourceViewModel.ResourceType>().OrderBy(i => i.Value == ((int)ResourceViewModel.ResourceType.Other).ToString()))
+                    @foreach (var i in Html.GetEnumSelectList<ResourceType>().OrderBy(i => i.Value == ((int)ResourceType.Other).ToString()))
                     {
                         <option value="ressurs:@i.Value">@i.Text</option>
                     }

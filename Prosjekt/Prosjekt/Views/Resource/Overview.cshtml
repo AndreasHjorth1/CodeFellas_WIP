@@ -1,7 +1,7 @@
 <link rel="stylesheet" href="~/css/map-symbols.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/lib/leaflet-markercluster/MarkerCluster.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/lib/leaflet-markercluster/MarkerCluster.Default.css" asp-append-version="true" />
-@using Prosjekt.Models.ModelView
+@using Prosjekt.Models.ViewModels
 @using Prosjekt.Utils
 @using System.Globalization
 @using Prosjekt.Models.Authorization
@@ -21,28 +21,28 @@
 <link rel="stylesheet" href="~/css/resource-icons.css" asp-append-version="true" />
 
 @functions {
-    string RessursIkon(ResourceViewModel.ResourceType kategori) => kategori switch
+    string RessursIkon(ResourceType kategori) => kategori switch
     {
-        ResourceViewModel.ResourceType.Vehicle => "vehicle",
-        ResourceViewModel.ResourceType.Tool => "tool",
-        ResourceViewModel.ResourceType.Competence => "competence",
-        ResourceViewModel.ResourceType.Clothing => "clothing",
-        ResourceViewModel.ResourceType.Provision => "provision",
-        ResourceViewModel.ResourceType.Materials => "materials",
+        ResourceType.Vehicle => "vehicle",
+        ResourceType.Tool => "tool",
+        ResourceType.Competence => "competence",
+        ResourceType.Clothing => "clothing",
+        ResourceType.Provision => "provision",
+        ResourceType.Materials => "materials",
         _ => "other"
     };
 
-    string RessursIkonFil(ResourceViewModel.ResourceType kategori, bool tilgjengelig)
+    string RessursIkonFil(ResourceType kategori, bool tilgjengelig)
         => RessursIkon(kategori) + (tilgjengelig ? "" : "-unavailable") + ".svg";
 
-    string OversettKategori(ResourceViewModel.ResourceType k) => k switch
+    string OversettKategori(ResourceType k) => k switch
     {
-        ResourceViewModel.ResourceType.Vehicle => "Kjøretøy",
-        ResourceViewModel.ResourceType.Tool => "Verktøy",
-        ResourceViewModel.ResourceType.Competence => "Kompetanse",
-        ResourceViewModel.ResourceType.Clothing => "Klær",
-        ResourceViewModel.ResourceType.Provision => "Mat og utstyr",
-        ResourceViewModel.ResourceType.Materials => "Materialer",
+        ResourceType.Vehicle => "Kjøretøy",
+        ResourceType.Tool => "Verktøy",
+        ResourceType.Competence => "Kompetanse",
+        ResourceType.Clothing => "Klær",
+        ResourceType.Provision => "Mat og utstyr",
+        ResourceType.Materials => "Materialer",
         _ => "Annet"
     };
 
@@ -472,7 +472,7 @@
                                     <label class="form-label" for="typeFilter">Kategori</label>
                                     <select id="typeFilter" class="form-select">
                                         <option value="">Alle kategorier</option>
-                                        @foreach (var k in Enum.GetValues<ResourceViewModel.ResourceType>().OrderBy(k => k == ResourceViewModel.ResourceType.Other))
+                                        @foreach (var k in Enum.GetValues<ResourceType>().OrderBy(k => k == ResourceType.Other))
                                         {
                                             <option value="@k">@OversettKategori(k)</option>
                                         }

@@ -4,7 +4,7 @@ using Prosjekt.DataAccess.Repositories;
 using Prosjekt.Models.Authorization;
 using Prosjekt.Models.Entities;
 using Prosjekt.Models.Enums;
-using Prosjekt.Models.ModelView;
+using Prosjekt.Models.ViewModels;
 using Prosjekt.Utils;
 using System.Globalization;
 using System.Text;
@@ -145,21 +145,15 @@ namespace Prosjekt.Controllers
             return File(GeoJson.ToBytes(collection), GeoJson.ContentType, $"{NeedFileName(onlyOpen)}.geojson");
         }
 
-        /// <summary>
-        /// Alle ressurser, eller bare de som er tilgjengelige. Sortert etter Id.
-        /// </summary>
         private async Task<List<Resource>> RetrieveResources(bool onlyAvailable)
         {
             var all = await _resourceRepo.GetAllAsync();
             return all
-                .Where(r => !onlyAvailable || r.IsAvailable)
+                .Where(r => !onlyAvailable || (r.IsAvailable && !r.IsExpired))
                 .OrderBy(r => r.Id)
                 .ToList();
         }
 
-        /// <summary>
-        /// Alle behov, eller bare de som ikke er løst ennå. Sortert etter Id.
-        /// </summary>
         private async Task<List<Need>> RetrieveNeeds(bool onlyOpen)
         {
             var all = await _needRepo.GetAllAsync();
@@ -178,34 +172,29 @@ namespace Prosjekt.Controllers
         private static string WithDate(string name) =>
             $"{name}_{NorwegianTime.FromUtc(DateTime.UtcNow):yyyy-MM-dd}";
 
-        /// <summary>
-        /// Category lagres som "Vehicle", "Tool" osv. Eksporten viser norsk navn.
-        /// </summary>
         private static string TranslateCategory(string category) => category switch
         {
-            nameof(ResourceViewModel.ResourceType.Provision) => "Provisjon",
-            nameof(ResourceViewModel.ResourceType.Clothing) => "Klær",
-            nameof(ResourceViewModel.ResourceType.Tool) => "Verktøy",
-            nameof(ResourceViewModel.ResourceType.Vehicle) => "Kjøretøy",
-            nameof(ResourceViewModel.ResourceType.Materials) => "Materialer",
+            nameof(ResourceType.Provision) => "Provisjon",
+            nameof(ResourceType.Clothing) => "Klær",
+            nameof(ResourceType.Tool) => "Verktøy",
+            nameof(ResourceType.Vehicle) => "Kjøretøy",
+            nameof(ResourceType.Materials) => "Materialer",
+            nameof(ResourceType.Competence) => "Kompetanse",
             _ => "Annet"
         };
 
-        /// <summary>
-        /// Category lagres som "Food", "Medicine" osv. Eksporten viser samme norske navn som skjemaet.
-        /// </summary>
         private static string TranslateNeedType(string category) => category switch
         {
-            nameof(NeedViewModel.NeedType.Food) => "Mat/Vann",
-            nameof(NeedViewModel.NeedType.Medicine) => "Medisiner",
-            nameof(NeedViewModel.NeedType.Transport) => "Transport",
-            nameof(NeedViewModel.NeedType.PowerGenerator) => "Strøm/aggregat",
-            nameof(NeedViewModel.NeedType.SnowRemoval) => "Snørydding",
-            nameof(NeedViewModel.NeedType.SandGravel) => "Sand/grus",
-            nameof(NeedViewModel.NeedType.Machinery) => "Maskiner",
-            nameof(NeedViewModel.NeedType.Evacuation) => "Evakuering",
-            nameof(NeedViewModel.NeedType.Communication) => "Samband",
-            nameof(NeedViewModel.NeedType.Personnel) => "Mannskap",
+            nameof(NeedType.Food) => "Mat/Vann",
+            nameof(NeedType.Medicine) => "Medisiner",
+            nameof(NeedType.Transport) => "Transport",
+            nameof(NeedType.PowerGenerator) => "Strøm/aggregat",
+            nameof(NeedType.SnowRemoval) => "Snørydding",
+            nameof(NeedType.SandGravel) => "Sand/grus",
+            nameof(NeedType.Machinery) => "Maskiner",
+            nameof(NeedType.Evacuation) => "Evakuering",
+            nameof(NeedType.Communication) => "Samband",
+            nameof(NeedType.Personnel) => "Mannskap",
             _ => "Annet"
         };
 

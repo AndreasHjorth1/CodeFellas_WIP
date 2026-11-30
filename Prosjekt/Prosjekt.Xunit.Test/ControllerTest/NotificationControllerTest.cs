@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Prosjekt.Controllers;
 using Prosjekt.Models.Entities;
-using Prosjekt.Models.ModelView;
+using Prosjekt.Models.ViewModels;
 using Prosjekt.Xunit.Test.Fakes;
 using System.Security.Claims;
 
@@ -29,16 +29,13 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Index_ReturnsOnlyOwnNotifications()
         {
-            // Arrange
             var repo = new FakeNotificationRepository();
             repo.Notifications.Add(new Notification { Id = 1, UserId = "user-1", Message = "Min" });
             repo.Notifications.Add(new Notification { Id = 2, UserId = "user-2", Message = "Ikke min" });
             var controller = CreateController(repo);
 
-            // Act
             var result = await controller.Index();
 
-            // Assert
             var view = Assert.IsType<ViewResult>(result);
             var model = Assert.IsType<NotificationListViewModel>(view.Model);
             var notification = Assert.Single(model.Notifications);
@@ -48,16 +45,13 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Index_MarksOwnNotificationsAsRead()
         {
-            // Arrange
             var repo = new FakeNotificationRepository();
             repo.Notifications.Add(new Notification { Id = 1, UserId = "user-1", Message = "Min" });
             repo.Notifications.Add(new Notification { Id = 2, UserId = "user-2", Message = "Ikke min" });
             var controller = CreateController(repo);
 
-            // Act
             await controller.Index();
 
-            // Assert
             Assert.True(repo.Notifications.Single(n => n.Id == 1).IsRead);
             Assert.False(repo.Notifications.Single(n => n.Id == 2).IsRead);
         }
@@ -65,7 +59,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task Index_UnreadNotifications_AreStillShownAsNew()
         {
-            // Arrange
             var repo = new FakeNotificationRepository();
             var alreadyRead = new Notification { Id = 1, UserId = "user-1", Message = "Gammel" };
             alreadyRead.MarkAsRead();
@@ -73,10 +66,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             repo.Notifications.Add(new Notification { Id = 2, UserId = "user-1", Message = "Ny" });
             var controller = CreateController(repo);
 
-            // Act
             var result = await controller.Index();
 
-            // Assert
             var model = Assert.IsType<NotificationListViewModel>(Assert.IsType<ViewResult>(result).Model);
             Assert.False(model.IsNew(model.Notifications.Single(n => n.Id == 1)));
             Assert.True(model.IsNew(model.Notifications.Single(n => n.Id == 2)));

@@ -9,9 +9,9 @@ namespace Prosjekt.Models.Enums;
 public enum EntryStatus
 {
     [Display(Name = "Ny")] New = 0,
-    [Display(Name = "Vurderes")] UnderReview = 1,
-    [Display(Name = "Tildelt")] Assigned = 2,
-    [Display(Name = "Løst")] Resolved = 3
+    [Display(Name = "Vurderes")] UnderReview,
+    [Display(Name = "Tildelt")] Assigned,
+    [Display(Name = "Løst")] Resolved
 }
 
 public static class EntryStatusFlow

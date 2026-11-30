@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Prosjekt.Models.ModelView.Account
+namespace Prosjekt.Models.ViewModels.Account
 {
     public sealed class CreateUserViewModel
     {
@@ -10,21 +10,23 @@ namespace Prosjekt.Models.ModelView.Account
         [Display(Name = "Fullt navn")]
         public string FullName { get; init; } = string.Empty;
 
-        [Required]
-        [EmailAddress]
+        [Required(ErrorMessage = "E-post må fylles ut.")]
+        [EmailAddress(ErrorMessage = "E-postadressen er ikke gyldig.")]
+        [Display(Name = "E-post")]
         public string Email { get; init; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "Passord må fylles ut.")]
         [DataType(DataType.Password)]
+        [Display(Name = "Passord")]
         public string Password { get; init; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "Du må bekrefte passordet.")]
         [DataType(DataType.Password)]
-        [Compare(nameof(Password), ErrorMessage = "The passwords do not match.")]
-        [Display(Name = "Confirm password")]
+        [Compare(nameof(Password), ErrorMessage = "Passordene er ikke like.")]
+        [Display(Name = "Bekreft passord")]
         public string ConfirmPassword { get; init; } = string.Empty;
 
-        [Required]
+        [Required(ErrorMessage = "Du må velge en rolle.")]
         [Display(Name = "Rolle")]
         public string Role { get; init; } = string.Empty;
     }

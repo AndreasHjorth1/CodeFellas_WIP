@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.WebUtilities;
 using Prosjekt.Controllers;
-using Prosjekt.Models.ModelView.Account;
+using Prosjekt.Models.ViewModels.Account;
 using Prosjekt.Xunit.Test.Fakes;
 using System.Text;
 using SignInResult = Microsoft.AspNetCore.Identity.SignInResult;
@@ -42,8 +42,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
 
         private static string EncodeCode(string code) =>
             WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-
-        // ---------- Sider som bare viser et view ----------
 
         [Fact]
         public void Login_Get_KeepsReturnUrl()
@@ -86,8 +84,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         {
             Assert.IsType<ViewResult>(_controller.ResetPasswordConfirmation());
         }
-
-        // ---------- Login ----------
 
         [Fact]
         public async Task Login_Post_InvalidModel_ReturnsViewWithoutSigningIn()
@@ -180,7 +176,9 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Equal("/Need/Overview", redirect.Url);
         }
 
+        /// <summary>
         /// Sikkerhet: innlogging skal ikke kunne sende brukeren til en annen nettside
+        /// </summary>
         [Theory]
         [InlineData("https://evil.example.com")]
         [InlineData("//evil.example.com")]
@@ -194,8 +192,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.IsType<RedirectToActionResult>(result);
         }
 
-        // ---------- Logout ----------
-
         [Fact]
         public async Task Logout_SignsOutAndRedirectsToLogin()
         {
@@ -205,8 +201,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Equal("Login", redirect.ActionName);
             Assert.True(_signInManager.SignOutCalled);
         }
-
-        // ---------- Register ----------
 
         [Fact]
         public async Task Register_Post_InvalidModel_DoesNotCreateUser()
@@ -239,7 +233,9 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.True(_userManager.CreatedUser.EmailConfirmed);
             Assert.Equal("Passord1!", _userManager.CreatedPassword);
 
+            /// <summary>
             /// Navnet lagres på brukeren, uten mellomrom i endene
+            /// </summary>
             Assert.Equal("Ola Nordmann", _userManager.CreatedUser.FullName);
         }
 
@@ -256,8 +252,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 e => e.ErrorMessage == "For kort passord");
         }
 
-        // ---------- Opprett bruker (admin) ----------
-
         [Fact]
         public void CreateUser_Get_ReturnsViewWithEmptyModel()
         {
@@ -265,7 +259,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.IsType<CreateUserViewModel>(view.Model);
         }
 
-        /// Sikkerhet: begge CreateUser-metodene skal bare kunne brukes av admin
         [Fact]
         public void CreateUser_OnlyAdminHasAccess()
         {
@@ -304,7 +297,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.NotNull(_controller.TempData["CreateUserSuccess"]);
         }
 
-        /// Sikkerhet: man skal ikke kunne sende inn en annen rolle enn admin eller koordinator
         [Theory]
         [InlineData("")]
         [InlineData("User")]
@@ -363,8 +355,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
                 e => e.ErrorMessage == "E-posten er allerede i bruk");
         }
 
-        // ---------- Glemt passord ----------
-
         [Fact]
         public async Task ForgotPassword_Post_InvalidModel_SendsNoEmail()
         {
@@ -377,7 +367,9 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Null(_emailSender.SentTo);
         }
 
+        /// <summary>
         /// Sikkerhet: svaret skal være likt, så siden ikke avslører hvem som er registrert
+        /// </summary>
         [Fact]
         public async Task ForgotPassword_Post_UnknownEmail_SendsNoEmailButGivesSameRedirect()
         {
@@ -413,8 +405,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Contains(EncodeCode("reset-token"), _emailSender.SentMessage);
         }
 
-        // ---------- Tilbakestille passord ----------
-
         [Theory]
         [InlineData(null, "ola@test.no")]
         [InlineData("kode", null)]
@@ -447,7 +437,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Null(_userManager.UsedResetCode);
         }
 
-        /// Sikkerhet: ukjent konto gir samme side som suksess
         [Fact]
         public async Task ResetPassword_Post_UnknownEmail_RedirectsToConfirmation()
         {

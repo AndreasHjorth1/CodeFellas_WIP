@@ -39,7 +39,7 @@ namespace Prosjekt.Xunit
         {
             using var context = CreateContext();
             context.Resources.Add(new Resource { Name = "Egen ressurs", Coords = new Coordinates(58.1, 8.0) });
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(TestContext.Current.CancellationToken);
 
             await DataSeeder.SeedAsync(context, "user", "coordinator", "admin");
 
@@ -153,7 +153,9 @@ namespace Prosjekt.Xunit
             var context = new ApplicationDbContext(options);
             context.Database.EnsureCreated();
 
-            // UserId er en fremmednøkkel, så brukerne må finnes i databasen
+            /// <summary>
+            /// UserId er en fremmednøkkel, så brukerne må finnes i databasen
+            /// </summary>
             context.Users.AddRange(
                 new ApplicationUser { Id = "user", UserName = "user" },
                 new ApplicationUser { Id = "coordinator", UserName = "coordinator" },

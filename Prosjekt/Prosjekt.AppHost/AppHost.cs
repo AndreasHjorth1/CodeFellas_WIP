@@ -42,13 +42,8 @@ var webApp = builder.AddDockerfile(
         targetPort: 8080)
     .WithReference(Mapdb)
     .WithReference(MapdbApp)
-    /// <summary>
-    /// Venter til databasen er klar, så appbruker finnes før appen kobler til
-    /// </summary>
+    // Wait until the database is ready, so the application user exists before connecting.
     .WaitFor(Mapdb)
-    /// <summary>
-    /// Seeder testbrukere og testdata ved lokal kjøring via Aspire
-    /// </summary>
     .WithEnvironment("SeedDemoData", "true");
 
 /// <summary>
@@ -70,9 +65,6 @@ if (File.Exists(Path.Combine(certificateDirectory, "prosjekt.pfx")))
             targetPort: 8443)
         .WithBindMount(certificateDirectory, "/https", isReadOnly: true)
         .WithEnvironment("ASPNETCORE_HTTPS_PORTS", "8443")
-        /// <summary>
-        /// Porten UseHttpsRedirection sender nettleseren til, sett utenfra containeren
-        /// </summary>
         .WithEnvironment("ASPNETCORE_HTTPS_PORT", "5028")
         .WithEnvironment("Kestrel__Certificates__Default__Path", "/https/prosjekt.pfx")
         .WithEnvironment("Kestrel__Certificates__Default__Password", certificatePassword);

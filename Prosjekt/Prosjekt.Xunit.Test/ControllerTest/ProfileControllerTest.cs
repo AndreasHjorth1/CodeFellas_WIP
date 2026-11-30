@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Prosjekt.Controllers;
-using Prosjekt.Models.ModelView.Account;
+using Prosjekt.Models.ViewModels.Account;
 using Prosjekt.Xunit.Test.Fakes;
 using Xunit;
 using Prosjekt.Models.Entities;
@@ -43,7 +43,9 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Equal("98765432", model.PhoneNumber);
         }
 
+        /// <summary>
         /// Sikkerhet: navn og e-post sendt inn i skjemaet skal ikke brukes, de hentes fra databasen
+        /// </summary>
         [Fact]
         public async Task UpdatePhoneNumber_InvalidModel_KeepsNameAndEmailFromDatabase()
         {

@@ -1,19 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Prosjekt.Models.Enums;
 
-namespace Prosjekt.Models.ModelView
+namespace Prosjekt.Models.ViewModels
 {
-    /// <summary>
-    /// Undefined er default, så et behov blir aldri akutt eller planlagt uten at noen har valgt det.
-    /// </summary>
-    public enum ImportanceLevel
-    {
-        [Display(Name = "Ikke valgt")]
-        Undefined = 0,
-        [Display(Name = "Akutt behov")]
-        Acute = 1,
-        [Display(Name = "Planlagt behov")]
-        Planned = 2,
-    }
     public class NeedCreatorViewModel
     {
         [Required(ErrorMessage = "Du må legge til minst ett behov.")]

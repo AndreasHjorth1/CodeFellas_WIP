@@ -13,16 +13,13 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task ResourcesCsv_OnlyIncludesAvailableResources()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
-            repo.Resources.Add(new Resource { Id = 1, Name = "Traktor", IsAvailable = true, Category = "Vehicle", Quantity = 1, PhoneNumber = "98765432", Coords = new Coordinates(58.1467, 7.9956) });
+            repo.Resources.Add(new Resource { Id = 1, Name = "Traktor", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Category = "Vehicle", Quantity = 1, PhoneNumber = "98765432", Coords = new Coordinates(58.1467, 7.9956) });
             repo.Resources.Add(new Resource { Id = 2, Name = "Aggregat", IsAvailable = false, Category = "Tool", Coords = new Coordinates(58.1467, 7.9956) });
             var controller = new ExportController(repo, new FakeNeedRepository());
 
-            // Act
             var result = await controller.ResourcesCsv();
 
-            // Assert
             var file = Assert.IsType<FileContentResult>(result);
             Assert.Equal("text/csv", file.ContentType);
             Assert.StartsWith("ressurser_tilgjengelige_", file.FileDownloadName);
@@ -33,18 +30,43 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         }
 
         [Fact]
+        public async Task ResourcesCsv_OnlyAvailable_LeavesOutExpiredResources()
+        {
+            var repo = new FakeResourceRepository();
+            repo.Resources.Add(new Resource { Id = 1, Name = "Traktor", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Coords = new Coordinates(58.1467, 7.9956) });
+            repo.Resources.Add(new Resource { Id = 2, Name = "Gammel båt", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(-1), Coords = new Coordinates(58.1467, 7.9956) });
+            var controller = new ExportController(repo, new FakeNeedRepository());
+
+            var onlyAvailable = System.Text.Encoding.UTF8.GetString(Assert.IsType<FileContentResult>(await controller.ResourcesCsv()).FileContents);
+            var all = System.Text.Encoding.UTF8.GetString(Assert.IsType<FileContentResult>(await controller.ResourcesCsv(onlyAvailable: false)).FileContents);
+
+            Assert.Contains("Traktor", onlyAvailable);
+            Assert.DoesNotContain("Gammel båt", onlyAvailable);
+            Assert.Contains("Gammel båt", all);
+        }
+
+        [Fact]
+        public async Task ResourcesCsv_Competence_HasNorwegianCategory()
+        {
+            var repo = new FakeResourceRepository();
+            repo.Resources.Add(new Resource { Id = 1, Name = "Sykepleier", Category = "Competence", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Quantity = 1, PhoneNumber = "98765432", Coords = new Coordinates(58.1467, 7.9956) });
+            var controller = new ExportController(repo, new FakeNeedRepository());
+
+            var text = System.Text.Encoding.UTF8.GetString(Assert.IsType<FileContentResult>(await controller.ResourcesCsv()).FileContents);
+
+            Assert.Contains("1;Sykepleier;Kompetanse;1;Ja;98765432", text);
+        }
+
+        [Fact]
         public async Task ResourcesCsv_AllResources_IncludesUnavailable()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
-            repo.Resources.Add(new Resource { Id = 1, Name = "Traktor", IsAvailable = true, Category = "Vehicle", Quantity = 1, Coords = new Coordinates(58.1467, 7.9956) });
+            repo.Resources.Add(new Resource { Id = 1, Name = "Traktor", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Category = "Vehicle", Quantity = 1, Coords = new Coordinates(58.1467, 7.9956) });
             repo.Resources.Add(new Resource { Id = 2, Name = "Aggregat", IsAvailable = false, Category = "Tool", Quantity = 2, Coords = new Coordinates(58.1467, 7.9956) });
             var controller = new ExportController(repo, new FakeNeedRepository());
 
-            // Act
             var result = await controller.ResourcesCsv(onlyAvailable: false);
 
-            // Assert
             var file = Assert.IsType<FileContentResult>(result);
             Assert.StartsWith("ressurser_alle_", file.FileDownloadName);
 
@@ -56,17 +78,14 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task ResourcesCsv_SortsById()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
-            repo.Resources.Add(new Resource { Id = 3, Name = "Båt", IsAvailable = true, Coords = new Coordinates(59.9, 10.7) });
-            repo.Resources.Add(new Resource { Id = 1, Name = "Presenning", IsAvailable = true, Coords = new Coordinates(58.1467, 7.9956) });
-            repo.Resources.Add(new Resource { Id = 2, Name = "Traktor", IsAvailable = true, Coords = new Coordinates(58.46, 8.77) });
+            repo.Resources.Add(new Resource { Id = 3, Name = "Båt", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Coords = new Coordinates(59.9, 10.7) });
+            repo.Resources.Add(new Resource { Id = 1, Name = "Presenning", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Coords = new Coordinates(58.1467, 7.9956) });
+            repo.Resources.Add(new Resource { Id = 2, Name = "Traktor", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Coords = new Coordinates(58.46, 8.77) });
             var controller = new ExportController(repo, new FakeNeedRepository());
 
-            // Act
             var result = await controller.ResourcesCsv();
 
-            // Assert
             var file = Assert.IsType<FileContentResult>(result);
             var text = System.Text.Encoding.UTF8.GetString(file.FileContents);
             Assert.True(text.IndexOf("Presenning") < text.IndexOf("Traktor"));
@@ -76,15 +95,12 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task ResourcesCsv_TextWithSemicolon_IsQuoted()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
-            repo.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Description = "Diesel; 5 kW", IsAvailable = true, Coords = new Coordinates(58.1467, 7.9956) });
+            repo.Resources.Add(new Resource { Id = 1, Name = "Aggregat", Description = "Diesel; 5 kW", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Coords = new Coordinates(58.1467, 7.9956) });
             var controller = new ExportController(repo, new FakeNeedRepository());
 
-            // Act
             var result = await controller.ResourcesCsv();
 
-            // Assert
             var file = Assert.IsType<FileContentResult>(result);
             var text = System.Text.Encoding.UTF8.GetString(file.FileContents);
             Assert.Contains("\"Diesel; 5 kW\"", text);
@@ -93,16 +109,13 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task ResourcesGeoJson_ReturnsAvailableResourcesWithNorwegianCategory()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
-            repo.Resources.Add(new Resource { Id = 1, Name = "Traktor", IsAvailable = true, Category = "Vehicle", PhoneNumber = "98765432", Coords = new Coordinates(58.46, 8.77) });
+            repo.Resources.Add(new Resource { Id = 1, Name = "Traktor", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Category = "Vehicle", PhoneNumber = "98765432", Coords = new Coordinates(58.46, 8.77) });
             repo.Resources.Add(new Resource { Id = 2, Name = "Aggregat", IsAvailable = false, Category = "Tool", Coords = new Coordinates(58.1467, 7.9956) });
             var controller = new ExportController(repo, new FakeNeedRepository());
 
-            // Act
             var result = await controller.ResourcesGeoJson();
 
-            // Assert
             var file = Assert.IsType<FileContentResult>(result);
             Assert.Equal("application/geo+json", file.ContentType);
             Assert.StartsWith("ressurser_tilgjengelige_", file.FileDownloadName);
@@ -129,16 +142,13 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task ResourcesGeoJson_AllResources_IncludesUnavailable()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
-            repo.Resources.Add(new Resource { Id = 1, Name = "Traktor", IsAvailable = true, Coords = new Coordinates(58.46, 8.77) });
+            repo.Resources.Add(new Resource { Id = 1, Name = "Traktor", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), Coords = new Coordinates(58.46, 8.77) });
             repo.Resources.Add(new Resource { Id = 2, Name = "Aggregat", IsAvailable = false, Coords = new Coordinates(58.1467, 7.9956) });
             var controller = new ExportController(repo, new FakeNeedRepository());
 
-            // Act
             var result = await controller.ResourcesGeoJson(onlyAvailable: false);
 
-            // Assert
             var file = Assert.IsType<FileContentResult>(result);
             Assert.StartsWith("ressurser_alle_", file.FileDownloadName);
 
@@ -152,15 +162,12 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         [Fact]
         public async Task ResourcesGeoJson_WritesTimesAsUtc()
         {
-            // Arrange
             var repo = new FakeResourceRepository();
-            repo.Resources.Add(new Resource { Id = 1, Name = "Traktor", IsAvailable = true, AvailableFrom = new DateTime(2026, 11, 17, 12, 33, 0), Coords = new Coordinates(58.46, 8.77) });
+            repo.Resources.Add(new Resource { Id = 1, Name = "Traktor", IsAvailable = true, AvailableTo = DateTime.UtcNow.AddDays(7), AvailableFrom = new DateTime(2026, 11, 17, 12, 33, 0), Coords = new Coordinates(58.46, 8.77) });
             var controller = new ExportController(repo, new FakeNeedRepository());
 
-            // Act
             var result = await controller.ResourcesGeoJson();
 
-            // Assert
             var file = Assert.IsType<FileContentResult>(result);
             using var json = System.Text.Json.JsonDocument.Parse(file.FileContents);
             var properties = Assert.Single(json.RootElement.GetProperty("features").EnumerateArray()).GetProperty("properties");
