@@ -369,7 +369,7 @@ namespace Prosjekt.Controllers
                     PhoneNumber = r.PhoneNumber,
                     OwnerName = r.UserId != null ? ownerNames.GetValueOrDefault(r.UserId) : null,
                     Coords = r.Coords,
-                    DistanceMeters = Distance.InMeters(
+                    DistanceMeters = Distance.HaversineMeters(
                         need.Coords.Latitude, need.Coords.Longitude,
                         r.Coords.Latitude, r.Coords.Longitude),
                     Allocated = allocations.Where(a => a.ResourceId == r.Id).Sum(a => a.Quantity),
