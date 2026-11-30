@@ -2,9 +2,6 @@
 
 namespace Prosjekt.Models.Entities
 {
-    /// <summary>
-    /// Varsel til en bruker, f.eks. når ressursen deres blir tildelt et behov eller levert tilbake.
-    /// </summary>
     public class Notification
     {
         public int Id { get; init; }

@@ -125,7 +125,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Equal("FeatureCollection", json.RootElement.GetProperty("type").GetString());
             var resourceFeature = Assert.Single(json.RootElement.GetProperty("features").EnumerateArray());
 
-            // GeoJSON har lengdegrad først
             var geometry = resourceFeature.GetProperty("geometry");
             Assert.Equal("Point", geometry.GetProperty("type").GetString());
             Assert.Equal(8.77, geometry.GetProperty("coordinates")[0].GetDouble());

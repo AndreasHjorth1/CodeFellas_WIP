@@ -8,9 +8,6 @@ namespace Prosjekt.Models.Entities
     /// </summary>
     public class ApplicationUser : IdentityUser
     {
-        /// <summary>
-        /// Navnet brukeren oppga ved registrering. Kan ikke endres av brukeren selv.
-        /// </summary>
         public string FullName { get; set; } = string.Empty;
     }
 }

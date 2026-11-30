@@ -114,7 +114,7 @@ namespace Prosjekt.Controllers
         }
 
         /// <summary>
-        /// Behov med tegnet område får området som geometri. Posisjonen ligger uansett i egenskapene.
+        /// Behov med tegnet område får området som geometri.
         /// </summary>
         [HttpGet]
         public async Task<IActionResult> NeedsGeoJson(bool onlyOpen = true)

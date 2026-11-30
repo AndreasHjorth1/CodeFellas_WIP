@@ -42,7 +42,6 @@ var webApp = builder.AddDockerfile(
         targetPort: 8080)
     .WithReference(Mapdb)
     .WithReference(MapdbApp)
-    // Wait until the database is ready, so the application user exists before connecting.
     .WaitFor(Mapdb)
     .WithEnvironment("SeedDemoData", "true");
 

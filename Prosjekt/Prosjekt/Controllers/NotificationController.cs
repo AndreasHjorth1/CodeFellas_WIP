@@ -6,9 +6,6 @@ using System.Security.Claims;
 
 namespace Prosjekt.Controllers
 {
-    /// <summary>
-    /// Viser varslene til innlogget bruker.
-    /// </summary>
     [Authorize]
     public class NotificationController : Controller
     {
@@ -28,7 +25,9 @@ namespace Prosjekt.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
             var notifications = (await _repo.GetByUserAsync(userId)).ToList();
 
-            /// Husker hvilke som var uleste før de markeres, ellers vises alle som lest på siden
+            /// <summary>
+            /// Husker hvilke som var uleste før de markeres, ellers vises alle som lest på siden.
+            /// </summary>
             var unreadIds = notifications.Where(n => !n.IsRead).Select(n => n.Id).ToHashSet();
 
             if (unreadIds.Count > 0)

@@ -23,7 +23,6 @@ namespace Prosjekt.DataAccess
         {
             base.OnModelCreating(modelBuilder);
 
-            /// Fullt navn ligger i AspNetUsers sammen med e-post og telefonnummer
             modelBuilder.Entity<ApplicationUser>(entity =>
             {
                 entity.Property(e => e.FullName).IsRequired().HasMaxLength(100);

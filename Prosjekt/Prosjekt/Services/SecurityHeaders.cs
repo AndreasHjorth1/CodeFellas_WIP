@@ -38,7 +38,9 @@ namespace Prosjekt.Services
         {
             return app.Use(async (context, next) =>
             {
+                /// <summary>
                 /// Ny tilfeldig verdi for hver forespørsel, så en angriper ikke kan gjette den
+                /// </summary>
                 var nonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(16));
                 context.Items[NonceKey] = nonce;
 

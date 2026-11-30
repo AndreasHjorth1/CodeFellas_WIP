@@ -13,10 +13,6 @@ public readonly record struct Coordinates(double Latitude, double Longitude)
     [NotMapped]
     public string CRS { get; } = "EPSG:4326";
 
-    /// <summary>
-    /// Indikerer om koordinatene er gyldige. Gyldige koordinater har lat mellom -90 og 90, og lng mellom -180 og 180.
-    /// </summary>
-    /// <returns></returns>
     public bool IsValid() =>
         Latitude is >= -90.0 and <= 90.0 &&
         Longitude is >= -180.0 and <= 180.0;

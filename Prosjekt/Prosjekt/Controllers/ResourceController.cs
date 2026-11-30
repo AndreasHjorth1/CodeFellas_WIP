@@ -11,9 +11,6 @@ using NetTopologySuite.Features;
 
 namespace Prosjekt.Controllers
 {
-    /// <summary>
-    /// Registrering, oversikt, endring, sletting og eksport av ressurser. Krever innlogging.
-    /// </summary>
     [Authorize]
     public class ResourceController : Controller
     {
@@ -63,11 +60,7 @@ namespace Prosjekt.Controllers
             return View(new ResourceCreatorViewModel());
         }
 
-        /// <summary>
-        /// Oppretter alle ressursene i listen, med samme posisjon fra kartet.
-        /// Skiltnummer lagres i beskrivelsen, fordi det ikke har egen kolonne.
-        /// Bekreftelsessiden viser bare den første ressursen.
-        /// </summary>
+
         [HttpPost]
         public async Task<IActionResult> Create(ResourceCreatorViewModel model)
         {
@@ -97,9 +90,6 @@ namespace Prosjekt.Controllers
 
             var resourcesToCreate = model.ResourceList.Where(r => !string.IsNullOrWhiteSpace(r.Name)).ToList();
 
-            /// <summary>
-            /// Sjekkes før noe lagres, så en ugyldig rad ikke gir halvveis lagrede ressurser
-            /// </summary>
             if (resourcesToCreate.Any(r => !r.AvailableFrom.HasValue || !r.AvailableTo.HasValue))
             {
                 ModelState.AddModelError("", "Alle ressurser må ha tilgjengelig fra og til.");
@@ -144,9 +134,6 @@ namespace Prosjekt.Controllers
             return View("Create", createdResources);
         }
 
-        /// <summary>
-        /// Admin og koordinator ser alle ressurser, andre bare sine egne.
-        /// </summary>
         [HttpGet]
         public async Task<IActionResult> Overview()
         {
@@ -195,9 +182,7 @@ namespace Prosjekt.Controllers
             }).ToList();
         }
 
-        /// <summary>
-        /// Viser redigeringsskjemaet. Skiltnummeret skilles ut fra beskrivelsen og vises i eget felt.
-        /// </summary>
+
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -325,7 +310,6 @@ namespace Prosjekt.Controllers
                 return Forbid();
             }
 
-            /// Antallet kan ikke bli lavere enn det som allerede er tildelt behov
             var allocated = await GetAllocatedAsync(id);
             if (model.Quantity < allocated)
             {
@@ -338,7 +322,6 @@ namespace Prosjekt.Controllers
             resourceEntity.Description = GetFullDescription(model);
             resourceEntity.PhoneNumber = model.PhoneNumber;
             resourceEntity.Quantity = model.Quantity;
-            /// Er alt tildelt, er ressursen ikke ledig, uansett hva som er krysset av
             resourceEntity.IsAvailable = model.Availability && model.Quantity - allocated > 0;
             resourceEntity.Category = model.Category.ToString();
             resourceEntity.SubCategory = GetSubCategory(model);
@@ -367,7 +350,9 @@ namespace Prosjekt.Controllers
                 return Forbid();
             }
 
-            /// Må hentes før sletting, ellers vet vi ikke hvilke behov ressursen var tildelt
+            /// <summary>
+            /// Må hentes før sletting, ellers vet man ikke hvilke behov ressursen var tildelt
+            /// </summary>
             var affectedNeedIds = (await _allocationRepo.GetAllAsync())
                 .Where(a => a.ResourceId == id)
                 .Select(a => a.NeedId)
@@ -465,9 +450,6 @@ namespace Prosjekt.Controllers
                 : ResourceType.Other;
         }
 
-        /// <summary>
-        /// Underkategorien ligger i ulike felt avhengig av kategorien.
-        /// </summary>
         private static string? GetSubCategory(ResourceViewModel model)
         {
             var value = model.Category switch

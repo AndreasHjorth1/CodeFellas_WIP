@@ -5,16 +5,10 @@ namespace Prosjekt.Models.ViewModels
 {
     public record ResourceViewModel
     {
-        /// <summary>
-        /// La inn Id for å kunne bruke denne modellen til å redigere eksisterende ressurser.
-        /// </summary>
         public int Id { get; init; }
 
         public string? UserId { get; init; }
 
-        /// <summary>
-        /// Navnet på den som eier ressursen. Fylles bare ut for admin og koordinator.
-        /// </summary>
         public string? OwnerName { get; init; }
 
         [Display(Name = "Navn")]
@@ -63,7 +57,6 @@ namespace Prosjekt.Models.ViewModels
         [Display(Name = "Tilgjengelig til")]
         [Required(ErrorMessage = "Tilgjengelig til-tidspunkt må registreres.")]
         public DateTime? AvailableTo { get; init; }
-
 
 
         [Display(Name = "Skiltnummer")]
