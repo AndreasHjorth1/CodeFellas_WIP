@@ -1,6 +1,6 @@
 # Totalforsvaret
 
-Prosjekt laget av gruppe 15, IS-202 Programmeringsprosjekt, UiA høsten 2026.
+Prosjekt laget av gruppe 12, IS-202 Programmeringsprosjekt, UiA høsten 2026.
 
 ## Gruppe 12
 
@@ -17,133 +17,132 @@ Prosjekt laget av gruppe 15, IS-202 Programmeringsprosjekt, UiA høsten 2026.
 
 Målet med prosjektet er å utvikle en rask, pålitelig og brukervennlig webløsning for kriseberedskap i Totalforsvaret. Offentlige aktører registrerer behov, og ressursleverandører (privatpersoner, bedrifter og frivillige) registrerer ressursene de kan stille med. Koordinatorer og administratorer får oversikt over behov og ressurser i kart, matcher ressurser mot behov og følger statusen til behovet er løst.
 
-## Videre dokumentasjon, systemarkitektur og testing
+# Videre dokumentasjon, systemarkitektur og testing
 
 # Se [wikien](https://github.com/AndreasHjorth1/CodeFellas_WIP/wiki).
 
 ## Installasjon og oppsett
 
+Stegene under er skrevet for Windows og testet på en maskin uten prosjektet fra før. Alle kommandoer skrives i **PowerShell**: trykk på Start-knappen, skriv `PowerShell` og trykk Enter.
+
 > [!CAUTION]
 > ### 0. Forutsetninger
-> - Docker Desktop kjører
-> - Port 5027 er ledig (og 5028 hvis du bruker HTTPS)
+> - Du har internett (første oppstart laster ned Docker-images og NuGet-pakker)
+> - Port 5027 er ledig
 
 > [!CAUTION]
 > ### 1. Avhengigheter
-> - [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0)
-> - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-> - Visual Studio 2022/2026 eller en annen editor med .NET-støtte (valgfritt)
+> - .NET SDK 10
+> - Docker Desktop
+> - Git
+>
+> **Start Docker Desktop** og vent til det står **Engine running** nederst til venstre i vinduet. Docker må kjøre hele tiden mens appen brukes.
 
-### 2. Klon repoet
+### 2. Last ned prosjektet
+
+Gå til mappen der du vil ha prosjektet, for eksempel Dokumenter:
 ```
-git clone https://github.com/MenaceInDisguise/CodeFellas_WIP.git
+cd $HOME\Documents
+```
+Last ned prosjektet og gå inn i mappen:
+```
+git clone https://github.com/AndreasHjorth1/CodeFellas_WIP.git
 cd CodeFellas_WIP
 ```
+Alle kommandoene videre skal kjøres fra denne mappen (`CodeFellas_WIP`).
 
-### 3. Bygg og start prosjektet
+### 3. Sett passord for databasen
 
-#### Generelle steg
-1. Sett passord for databasebrukeren til appen
-2. Start databasen og appen
-3. Migreringer, roller og testbrukere opprettes automatisk ved oppstart
-4. Åpne appen i nettleseren
+Appen bruker en egen databasebruker med begrensede rettigheter. Passordet til den må settes én gang per maskin. Du velger passordet selv. Bruk bare bokstaver og tall, ikke apostrof (`'`):
+```
+dotnet user-secrets set "Parameters:db-app-passord" "VelgEtPassord123" --project Prosjekt/Prosjekt.AppHost
+```
+Det skal stå `Successfully saved Parameters:db-app-passord to the secret store.`
+
+Passordet lagres bare på din maskin, aldri i prosjektet.
+
+### 4. Start appen
+
 
 > [!IMPORTANT]
-> #### 1. Kjør via Aspire fra terminalen (anbefalt)
+> <details>
+> <summary><b>Alternativ 1: Fra PowerShell (anbefalt)</b></summary>
 >
-> **Sett databasepassord** (én gang per maskin). Appen bruker en egen databasebruker, `appbruker`, med bare lese- og skrivetilgang til data, i stedet for root. Velg et passord uten apostrof (`'`):
-> ```
-> dotnet user-secrets set "Parameters:db-app-passord" "<velg et passord>" --project Prosjekt/Prosjekt.AppHost
-> ```
-> Passordet lagres bare på din maskin og kommer aldri med i git.
->
-> **Sørg for at Docker kjører**, og start appen fra rotmappen i repoet:
 > ```
 > dotnet run --project Prosjekt/Prosjekt.AppHost
 > ```
-> Aspire-dashboardet åpnes i nettleseren. Vent til `mariadbcontainer` og `Prosjekt` står som *Running*.
+> - **Første gang tar dette noen minutter**, fordi prosjektet bygges og databasen lastes ned.
+> - Får du spørsmål om å stole på et utviklersertifikat, trykk **Ja**.
+> - Når det er klart, står det `Dashboard: https://localhost:…/login?t=…` i PowerShell. Hold inne **Ctrl** og klikk på lenken for å åpne Aspire-dashboardet. Der ser du at `mariadbcontainer` og `Prosjekt` står som *Running*.
+> - **Åpne appen på http://localhost:5027**
+> - La PowerShell-vinduet stå åpent mens du bruker appen. Trykk **Ctrl + C** i vinduet for å stoppe appen.
 >
-> **Åpne appen** på http://localhost:5027, eller klikk på adressen til `Prosjekt` i dashboardet.
+> </details>
 
 > [!IMPORTANT]
-> #### 2. Kjør fra Visual Studio
+> <details>
+> <summary><b>Alternativ 2: Fra Visual Studio</b></summary>
 >
-> - Sett databasepassordet som i alternativ 1 (én gang per maskin).
-> - Åpne `Prosjekt/Prosjekt.slnx`.
-> - Høyreklikk `Prosjekt.AppHost` og velg **Set as Startup Project**.
-> - Sørg for at Docker kjører, og trykk F5.
-> - Aspire-dashboardet åpnes. Åpne appen på http://localhost:5027.
+> - Gjør steg 1–3 først.
+> - Åpne filen `Prosjekt/Prosjekt.slnx` i Visual Studio 2022 eller nyere.
+> - Høyreklikk prosjektet `Prosjekt.AppHost` i Solution Explorer og velg **Set as Startup Project**.
+> - Trykk **F5**. Aspire-dashboardet åpnes i nettleseren.
+> - Åpne appen på http://localhost:5027
+>
+> </details>
 
-> [!IMPORTANT]
-> #### 3. Manuell installasjon uten Aspire (ikke anbefalt)
->
-> **Start MariaDB i Docker** (krever at port 3306 er ledig):
-> ```
-> docker run -d --name mapdb -p 3306:3306 -e MARIADB_ROOT_PASSWORD=<rootpassord> -e MARIADB_DATABASE=Mapdb mariadb:latest
-> ```
->
-> **Lag databasebrukeren til appen:**
-> ```
-> docker exec mapdb mariadb -u root -p<rootpassord> -e "CREATE USER IF NOT EXISTS 'appbruker'@'%' IDENTIFIED BY '<apppassord>'; GRANT SELECT, INSERT, UPDATE, DELETE ON Mapdb.* TO 'appbruker'@'%';"
-> ```
->
-> **Sett tilkoblingsstrengene og start appen** fra rotmappen (PowerShell):
-> ```
-> $env:ConnectionStrings__Mapdb = "Server=localhost;Port=3306;User ID=root;Password=<rootpassord>;Database=Mapdb"
-> $env:ConnectionStrings__MapdbApp = "Server=localhost;Port=3306;User ID=appbruker;Password=<apppassord>;Database=Mapdb"
-> dotnet run --project Prosjekt/Prosjekt --launch-profile http
-> ```
-> Appen åpnes på http://localhost:5032.
+### 5. Logg inn
 
-> [!IMPORTANT]
-> #### HTTPS (valgfritt, gjelder alternativ 1 og 2)
-> Lag et utviklersertifikat og lagre passordet én gang:
-> ```
-> dotnet dev-certs https -ep "$HOME/.aspnet/https/prosjekt.pfx" -p "<passord>" --trust
-> dotnet user-secrets set "Parameters:https-passord" "<passord>" --project Prosjekt/Prosjekt.AppHost
-> ```
-> Appen er da også tilgjengelig på https://localhost:5028
+Ved første oppstart opprettes databasen, eksempeldata og tre testbrukere automatisk. Logg inn med en av dem for å se løsningen fra hver rolle:
+
+| Brukernavn | Passord | Rolle | Kommer til |
+|---|---|---|---|
+| `admin@beredt.local` | `Demo2026!` | Administrator | Oversikt med kart, behov, ressurser, logg og «Opprett bruker» |
+| `koordinator@beredt.local` | `Demo2026!` | Koordinator | Som administrator, men uten «Opprett bruker» |
+| `user@beredt.local` | `Demo2026!` | Ressursleverandør | Mine ressurser |
+
+Nye ressursleverandører kan registrere seg selv via **Registrer**. Koordinatorer og administratorer opprettes av en administrator. Mer om roller og navigering står i [wikien](https://github.com/AndreasHjorth1/CodeFellas_WIP/wiki/Brukere-og-funksjonalitet).
+
+> [!WARNING]
+> Testbrukerne og passordet er kun for utvikling og skal aldri brukes i produksjon.
+
+### 6. Se inn i databasen (valgfritt)
+
+Se [Tilgang til databasen](https://github.com/AndreasHjorth1/CodeFellas_WIP/wiki/Konfigurasjon#tilgang-til-databasen) i wikien.
 
 ### Mulige problemer og løsninger
 
-**AppHost krasjer med «Mangler db-app-passord»**
-- Passordet er ikke satt. Kjør `dotnet user-secrets set …` fra steg 3.
+**`dotnet`, `docker` eller `git` blir ikke funnet**
+- Programmet er ikke installert, eller PowerShell ble åpnet før installasjonen. Lukk PowerShell og åpne det på nytt.
+
+**Feilmelding: «Mangler db-app-passord»**
+- Passordet fra steg 3 er ikke satt. Kjør kommandoen i steg 3 fra mappen `CodeFellas_WIP`, og start på nytt.
+
+**Feilmelding om at Docker ikke kjører, eller ingenting skjer etter «Connecting to AppHost»**
+- Start Docker Desktop og vent til det står **Engine running**. Start appen på nytt.
 
 **`mariadbcontainer` er *Unhealthy*, eller loggen viser `Access denied for user`**
-- Databasevolumet er laget med et eldre passord. Stopp AppHost og slett volumet (testdataene seedes på nytt):
+- Databasen er laget med et gammelt passord. Stopp appen med Ctrl + C, slett databasen og start på nytt (eksempeldataene lages på nytt):
   ```
   docker volume ls --filter name=mariadbcontainer
-  docker volume rm <navn>
+  ```
+  ```
+  docker volume rm <navnet fra kommandoen over>
   ```
 
-**Appen starter ikke, eller nettsiden svarer ikke**
-- Sjekk at Docker Desktop kjører.
-- Sjekk loggen til `Prosjekt` i Aspire-dashboardet.
-
-**Appen stopper med «Mangler tilkoblingsstrengen»**
-- Appen er startet uten Aspire. Start via `Prosjekt.AppHost`, eller sett tilkoblingsstrengene som i alternativ 3.
+**Siden http://localhost:5027 svarer ikke**
+- Vent til `Prosjekt` står som *Running* i dashboardet. Se loggen ved å klikke på `Prosjekt` i dashboardet.
+- Sjekk at ikke et annet program bruker port 5027.
 
 **Passordet for testbrukerne virker ikke**
-- Bruk **Glemt passord**. Appen sender ingen ekte e-post, så tilbakestillingslenken skrives til loggen til `Prosjekt` i Aspire-dashboardet.
+- Bruk **Glemt passord** på innloggingssiden. Appen sender ingen ekte e-post. Lenken for nytt passord står i loggen til `Prosjekt` i Aspire-dashboardet.
 
-### 4. Testbrukere
-Når appen kjører, kan du logge inn med en av testbrukerne for å se løsningen fra hver rolle. Nye brukere for koordinatorer og administratorer opprettes av administratoren.
-
-| Brukernavn | Standardpassord | Rolle |
-|---|---|---|
-| `admin@beredt.local` | `Demo2026!` | Administrator |
-| `koordinator@beredt.local` | `Demo2026!` | Koordinator |
-| `user@beredt.local` | `Demo2026!` | Ressursleverandør |
-
-> [!WARNING]
-> Testbrukerne opprettes bare ved lokal kjøring. Passordet er kun for utvikling og skal aldri brukes i produksjon.
-
-### 5. Kjøre testene
-Fra mappen `Prosjekt`:
+### Kjøre testene
+Fra mappen `CodeFellas_WIP`:
 ```
+cd Prosjekt
 dotnet test
 ```
-Testene kjøres også automatisk i GitHub Actions på hver pull request og push mot `main`.
 
 ## Arbeidsflyt
 
