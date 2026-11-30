@@ -110,20 +110,20 @@ namespace Prosjekt.Xunit.Test.ControllerTest
 
             using var json = System.Text.Json.JsonDocument.Parse(file.FileContents);
             Assert.Equal("FeatureCollection", json.RootElement.GetProperty("type").GetString());
-            var ressurs = Assert.Single(json.RootElement.GetProperty("features").EnumerateArray());
+            var resourceFeature = Assert.Single(json.RootElement.GetProperty("features").EnumerateArray());
 
             // GeoJSON har lengdegrad først
-            var geometri = ressurs.GetProperty("geometry");
-            Assert.Equal("Point", geometri.GetProperty("type").GetString());
-            Assert.Equal(8.77, geometri.GetProperty("coordinates")[0].GetDouble());
-            Assert.Equal(58.46, geometri.GetProperty("coordinates")[1].GetDouble());
+            var geometry = resourceFeature.GetProperty("geometry");
+            Assert.Equal("Point", geometry.GetProperty("type").GetString());
+            Assert.Equal(8.77, geometry.GetProperty("coordinates")[0].GetDouble());
+            Assert.Equal(58.46, geometry.GetProperty("coordinates")[1].GetDouble());
 
-            var egenskaper = ressurs.GetProperty("properties");
-            Assert.Equal(1, egenskaper.GetProperty("id").GetInt32());
-            Assert.Equal("Traktor", egenskaper.GetProperty("navn").GetString());
-            Assert.Equal("Kjøretøy", egenskaper.GetProperty("kategori").GetString());
-            Assert.True(egenskaper.GetProperty("tilgjengelig").GetBoolean());
-            Assert.Equal("98765432", egenskaper.GetProperty("telefon").GetString());
+            var properties = resourceFeature.GetProperty("properties");
+            Assert.Equal(1, properties.GetProperty("id").GetInt32());
+            Assert.Equal("Traktor", properties.GetProperty("navn").GetString());
+            Assert.Equal("Kjøretøy", properties.GetProperty("kategori").GetString());
+            Assert.True(properties.GetProperty("tilgjengelig").GetBoolean());
+            Assert.Equal("98765432", properties.GetProperty("telefon").GetString());
         }
 
         [Fact]
@@ -143,10 +143,10 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.StartsWith("ressurser_alle_", file.FileDownloadName);
 
             using var json = System.Text.Json.JsonDocument.Parse(file.FileContents);
-            var ressurser = json.RootElement.GetProperty("features").EnumerateArray().ToList();
-            Assert.Equal(2, ressurser.Count);
-            var aggregat = ressurser.Single(r => r.GetProperty("properties").GetProperty("navn").GetString() == "Aggregat");
-            Assert.False(aggregat.GetProperty("properties").GetProperty("tilgjengelig").GetBoolean());
+            var resourceFeatures = json.RootElement.GetProperty("features").EnumerateArray().ToList();
+            Assert.Equal(2, resourceFeatures.Count);
+            var generator = resourceFeatures.Single(r => r.GetProperty("properties").GetProperty("navn").GetString() == "Aggregat");
+            Assert.False(generator.GetProperty("properties").GetProperty("tilgjengelig").GetBoolean());
         }
 
         [Fact]
@@ -163,8 +163,8 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             // Assert
             var file = Assert.IsType<FileContentResult>(result);
             using var json = System.Text.Json.JsonDocument.Parse(file.FileContents);
-            var egenskaper = Assert.Single(json.RootElement.GetProperty("features").EnumerateArray()).GetProperty("properties");
-            Assert.Equal("2026-11-17T12:33:00Z", egenskaper.GetProperty("tilgjengeligFra").GetString());
+            var properties = Assert.Single(json.RootElement.GetProperty("features").EnumerateArray()).GetProperty("properties");
+            Assert.Equal("2026-11-17T12:33:00Z", properties.GetProperty("tilgjengeligFra").GetString());
         }
     }
 }

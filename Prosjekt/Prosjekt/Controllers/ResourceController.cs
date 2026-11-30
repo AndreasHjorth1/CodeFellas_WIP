@@ -375,7 +375,7 @@ namespace Prosjekt.Controllers
             }
 
             /// Må hentes før sletting, ellers vet vi ikke hvilke behov ressursen var tildelt
-            var berorteBehov = (await _allocationRepo.GetAllAsync())
+            var affectedNeedIds = (await _allocationRepo.GetAllAsync())
                 .Where(a => a.ResourceId == id)
                 .Select(a => a.NeedId)
                 .Distinct()
@@ -384,7 +384,7 @@ namespace Prosjekt.Controllers
             await _repo.DeleteAsync(id);
             await _allocationRepo.DeleteByResourceAsync(id);
 
-            await UpdateAffectedNeedsAsync(berorteBehov, resource.Name);
+            await UpdateAffectedNeedsAsync(affectedNeedIds, resource.Name);
 
             return RedirectToAction(nameof(Overview));
         }
@@ -407,8 +407,8 @@ namespace Prosjekt.Controllers
                     continue;
                 }
 
-                var SetToUnderReview = need.Status == EntryStatus.Assigned && !remaining.Any(a => a.NeedId == needId);
-                if (SetToUnderReview)
+                var shouldSetUnderReview = need.Status == EntryStatus.Assigned && !remaining.Any(a => a.NeedId == needId);
+                if (shouldSetUnderReview)
                 {
                     need.Status = EntryStatus.UnderReview;
                     await _needRepo.UpdateAsync(need);
@@ -416,14 +416,14 @@ namespace Prosjekt.Controllers
 
                 if (!string.IsNullOrEmpty(need.UserId) && need.UserId != currentUserId)
                 {
-                    var tekst = SetToUnderReview
+                    var notificationText = shouldSetUnderReview
                         ? $"Ressursen «{resourceName}» ble slettet. Behovet «{need.Name}» har ingen ressurser igjen og er satt til Vurderes."
                         : $"Ressursen «{resourceName}» ble slettet og er fjernet fra behovet «{need.Name}».";
 
                     await _notificationRepo.AddAsync(new Notification
                     {
                         UserId = need.UserId,
-                        Message = tekst
+                        Message = notificationText
                     });
                 }
             }

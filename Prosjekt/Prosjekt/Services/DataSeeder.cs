@@ -39,24 +39,24 @@ namespace Prosjekt.Services
         /// </summary>
         private static void AddAllocations(ApplicationDbContext context, List<Resource> resources, List<Need> needs)
         {
-            var snorydding = needs.Single(n => n.Name == "Snørydding ved skole");
-            var medisiner = needs.Single(n => n.Name == "Medisiner til sykehjem");
-            var vann = needs.Single(n => n.Name == "Vann til hytteområde");
-            var tak = needs.Single(n => n.Name == "Presenninger til tak");
-            var samband = needs.Single(n => n.Name == "Samband til innsatsleder");
+            var snowRemovalNeed = needs.Single(n => n.Name == "Snørydding ved skole");
+            var medicineNeed = needs.Single(n => n.Name == "Medisiner til sykehjem");
+            var waterNeed = needs.Single(n => n.Name == "Vann til hytteområde");
+            var roofTarpNeed = needs.Single(n => n.Name == "Presenninger til tak");
+            var communicationNeed = needs.Single(n => n.Name == "Samband til innsatsleder");
 
-            var traktor = resources.Single(r => r.Name == "Traktor med snøfreser");
-            var forstehjelp = resources.Single(r => r.Name == "Førstehjelpsutstyr");
-            var flaskevann = resources.Single(r => r.Name == "Flaskevann");
-            var presenninger = resources.Single(r => r.Name == "Presenninger");
-            var radioer = resources.Single(r => r.Name == "Sambandsradioer");
+            var snowblowerTractor = resources.Single(r => r.Name == "Traktor med snøfreser");
+            var firstAidSupplies = resources.Single(r => r.Name == "Førstehjelpsutstyr");
+            var bottledWater = resources.Single(r => r.Name == "Flaskevann");
+            var tarps = resources.Single(r => r.Name == "Presenninger");
+            var radios = resources.Single(r => r.Name == "Sambandsradioer");
 
-            Allocate(context, snorydding, traktor, 1, At(-2, 10));
-            Allocate(context, medisiner, forstehjelp, 4, At(-1, 13));
-            Allocate(context, vann, flaskevann, 100, At(-1, 14));
+            Allocate(context, snowRemovalNeed, snowblowerTractor, 1, At(-2, 10));
+            Allocate(context, medicineNeed, firstAidSupplies, 4, At(-1, 13));
+            Allocate(context, waterNeed, bottledWater, 100, At(-1, 14));
 
-            AllocateAndReturn(context, tak, presenninger, 10, At(-2, 11), At(-1, 16));
-            AllocateAndReturn(context, samband, radioer, 2, At(-1, 10), At(-1, 18));
+            AllocateAndReturn(context, roofTarpNeed, tarps, 10, At(-2, 11), At(-1, 16));
+            AllocateAndReturn(context, communicationNeed, radios, 2, At(-1, 10), At(-1, 18));
         }
 
         /// <summary>
@@ -87,22 +87,22 @@ namespace Prosjekt.Services
         private static void AllocateAndReturn(ApplicationDbContext context, Need need, Resource resource, int quantity,
             DateTime allocated, DateTime returned)
         {
-            var tildelt = new Notification
+            var allocationNotification = new Notification
             {
                 UserId = resource.UserId!,
                 Message = $"«{resource.Name}» ble tildelt behovet «{need.Name}» ({quantity} stk).",
                 CreatedAt = allocated
             };
-            var tilbake = new Notification
+            var returnNotification = new Notification
             {
                 UserId = resource.UserId!,
                 Message = $"«{resource.Name}» er levert tilbake. Behovet «{need.Name}» er løst.",
                 CreatedAt = returned
             };
 
-            tildelt.MarkAsRead();
-            tilbake.MarkAsRead();
-            context.Notifications.AddRange(tildelt, tilbake);
+            allocationNotification.MarkAsRead();
+            returnNotification.MarkAsRead();
+            context.Notifications.AddRange(allocationNotification, returnNotification);
         }
 
         /// <summary>
