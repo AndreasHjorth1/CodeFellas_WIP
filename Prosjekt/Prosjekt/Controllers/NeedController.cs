@@ -267,7 +267,7 @@ namespace Prosjekt.Controllers
             var needs = await _repo.GetAllAsync();
 
             /// Hvor mange ulike ressurser hvert behov har fått tildelt, til «Trenger handling» på oversikten
-            var tildelteRessurser = (await _allocationRepo.GetAllAsync())
+            var allocatedResourceCounts = (await _allocationRepo.GetAllAsync())
                 .GroupBy(a => a.NeedId)
                 .ToDictionary(g => g.Key, g => g.Select(a => a.ResourceId).Distinct().Count());
 
@@ -292,7 +292,7 @@ namespace Prosjekt.Controllers
                     { "deadline", n.NeededBy == default
                         ? string.Empty
                         : NorwegianTime.FromUtc(n.NeededBy).ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture) },
-                    { "allocatedResources", tildelteRessurser.GetValueOrDefault(n.Id) }
+                    { "allocatedResources", allocatedResourceCounts.GetValueOrDefault(n.Id) }
                 }));
             }
 
@@ -529,7 +529,7 @@ namespace Prosjekt.Controllers
         /// <summary>
         /// Sletter alle tildelingene til behovet, gjør ressursene ledige igjen og varsler eierne.
         /// </summary>
-        private async Task ReleaseAllocationsAsync(int needId, string tekst)
+        private async Task ReleaseAllocationsAsync(int needId, string notificationText)
         {
             var allocations = await _allocationRepo.GetByNeedAsync(needId);
             await _allocationRepo.DeleteByNeedAsync(needId);
@@ -541,7 +541,7 @@ namespace Prosjekt.Controllers
                 var resource = await _resourceRepo.GetByIdAsync(resourceId);
                 if (resource != null)
                 {
-                    await NotifyOwnerAsync(resource, tekst);
+                    await NotifyOwnerAsync(resource, notificationText);
                 }
             }
         }
@@ -567,7 +567,7 @@ namespace Prosjekt.Controllers
         /// <summary>
         /// Sender et varsel til den som eier ressursen. Gjør ingenting hvis ressursen ikke har en eier.
         /// </summary>
-        private async Task NotifyOwnerAsync(Resource resource, string tekst)
+        private async Task NotifyOwnerAsync(Resource resource, string notificationText)
         {
             if (string.IsNullOrEmpty(resource.UserId))
             {
@@ -577,7 +577,7 @@ namespace Prosjekt.Controllers
             await _notificationRepo.AddAsync(new Notification
             {
                 UserId = resource.UserId,
-                Message = $"«{resource.Name}» {tekst}"
+                Message = $"«{resource.Name}» {notificationText}"
             });
         }
     }

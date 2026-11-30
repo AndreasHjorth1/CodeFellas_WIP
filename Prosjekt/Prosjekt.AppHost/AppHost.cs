@@ -33,7 +33,7 @@ var Mapdb = mariadb.AddDatabase("Mapdb")
 var MapdbApp = builder.AddConnectionString("MapdbApp", ReferenceExpression.Create(
     $"Server={mariadb.Resource.Host};Port={mariadb.Resource.Port};User ID=appbruker;Password={appPassord};Database=Mapdb"));
 
-var prosjekt = builder.AddDockerfile(
+var webApp = builder.AddDockerfile(
     "Prosjekt",
     "..",
     "Prosjekt/Dockerfile")
@@ -57,25 +57,25 @@ var prosjekt = builder.AddDockerfile(
 /// dotnet dev-certs https -ep "$HOME/.aspnet/https/prosjekt.pfx" -p "<passord>" --trust
 /// dotnet user-secrets set "Parameters:https-passord" "<passord>" --project Prosjekt/Prosjekt.AppHost
 /// </summary>
-var sertifikatMappe = builder.Configuration["Https:Sertifikatmappe"]
+var certificateDirectory = builder.Configuration["Https:Sertifikatmappe"]
     ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".aspnet", "https");
 
-if (File.Exists(Path.Combine(sertifikatMappe, "prosjekt.pfx")))
+if (File.Exists(Path.Combine(certificateDirectory, "prosjekt.pfx")))
 {
-    var sertifikatPassord = builder.AddParameter("https-passord", secret: true);
+    var certificatePassword = builder.AddParameter("https-passord", secret: true);
 
-    prosjekt
+    webApp
         .WithHttpsEndpoint(
             port: 5028,
             targetPort: 8443)
-        .WithBindMount(sertifikatMappe, "/https", isReadOnly: true)
+        .WithBindMount(certificateDirectory, "/https", isReadOnly: true)
         .WithEnvironment("ASPNETCORE_HTTPS_PORTS", "8443")
         /// <summary>
         /// Porten UseHttpsRedirection sender nettleseren til, sett utenfra containeren
         /// </summary>
         .WithEnvironment("ASPNETCORE_HTTPS_PORT", "5028")
         .WithEnvironment("Kestrel__Certificates__Default__Path", "/https/prosjekt.pfx")
-        .WithEnvironment("Kestrel__Certificates__Default__Password", sertifikatPassord);
+        .WithEnvironment("Kestrel__Certificates__Default__Password", certificatePassword);
 }
 
 builder.Build().Run();

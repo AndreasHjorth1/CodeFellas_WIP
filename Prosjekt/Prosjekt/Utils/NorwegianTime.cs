@@ -14,8 +14,8 @@ namespace Prosjekt.Utils
         /// Gjør norsk tid om til UTC. Brukes når en tid skal lagres.
         /// InZoneLeniently gir en gyldig tid også når klokka stilles om.
         /// </summary>
-        public static DateTime ToUtc(DateTime norsk) =>
-            LocalDateTime.FromDateTime(norsk).InZoneLeniently(Oslo).ToDateTimeUtc();
+        public static DateTime ToUtc(DateTime localTime) =>
+            LocalDateTime.FromDateTime(localTime).InZoneLeniently(Oslo).ToDateTimeUtc();
 
         /// <summary>
         /// Gjør UTC om til norsk tid. Brukes når en tid skal vises.
@@ -27,8 +27,8 @@ namespace Prosjekt.Utils
                 .ToDateTimeUnspecified();
 
         /// Noen av tidene er valgfrie, så disse to tar imot null også
-        public static DateTime? ToUtc(DateTime? norsk) =>
-            norsk.HasValue ? ToUtc(norsk.Value) : null;
+        public static DateTime? ToUtc(DateTime? localTime) =>
+            localTime.HasValue ? ToUtc(localTime.Value) : null;
 
         public static DateTime? FromUtc(DateTime? utc) =>
             utc.HasValue ? FromUtc(utc.Value) : null;
