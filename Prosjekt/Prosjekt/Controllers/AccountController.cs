@@ -48,30 +48,33 @@ namespace Prosjekt.Controllers
             }
 
             var user = await userManager.FindByEmailAsync(model.Email);
-            if (user is not null)
+            if (user is null)
             {
-                var result = await signInManager.PasswordSignInAsync(
-                    user,
-                    model.Password,
-                    model.RememberMe,
-                    lockoutOnFailure: true);
-                if (result.Succeeded)
-                {
-                    /// <summary>
-                    /// Ressursgivere startet på oversikts-siden
-                    /// </summary>
-                    if (!Url.IsLocalUrl(model.ReturnUrl)
-                        && !await userManager.IsInRoleAsync(user, RoleNames.Admin)
-                        && !await userManager.IsInRoleAsync(user, RoleNames.Coordinator))
-                    {
-                        return RedirectToAction("Overview", "Resource");
-                    }
-                    return RedirectToLocalUrl(model.ReturnUrl);
-                }
+                ModelState.AddModelError(string.Empty, "Ugyldig e-post eller passord.");
+                return View(model);
             }
 
-            ModelState.AddModelError(string.Empty, "Ugyldig e-post eller passord.");
-            return View(model);
+            var result = await signInManager.PasswordSignInAsync(
+                user,
+                model.Password,
+                model.RememberMe,
+                lockoutOnFailure: true);
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, "Ugyldig e-post eller passord.");
+                return View(model);
+            }
+
+            /// <summary>
+            /// Ressursgivere startet på oversikts-siden
+            /// </summary>
+            if (!Url.IsLocalUrl(model.ReturnUrl)
+                && !await userManager.IsInRoleAsync(user, RoleNames.Admin)
+                && !await userManager.IsInRoleAsync(user, RoleNames.Coordinator))
+            {
+                return RedirectToAction("Overview", "Resource");
+            }
+            return RedirectToLocalUrl(model.ReturnUrl);
         }
 
 
@@ -114,17 +117,16 @@ namespace Prosjekt.Controllers
             };
             var result = await userManager.CreateAsync(user, model.Password);
 
-            if (result.Succeeded)
+            if (!result.Succeeded)
             {
-                return RedirectToAction(nameof(Login));
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                return View(model);
             }
 
-            foreach (var error in result.Errors.DistinctBy(e => e.Description))
-            {
-                ModelState.AddModelError(string.Empty, error.Description);
-            }
-
-            return View(model);
+            return RedirectToAction(nameof(Login));
         }
 
 
@@ -159,19 +161,18 @@ namespace Prosjekt.Controllers
             };
             var result = await userManager.CreateAsync(user, model.Password);
 
-            if (result.Succeeded)
+            if (!result.Succeeded)
             {
-                await userManager.AddToRoleAsync(user, model.Role);
-                TempData["CreateUserSuccess"] = $"Brukeren {model.Email} ble opprettet.";
-                return RedirectToAction(nameof(CreateUser));
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                return View(model);
             }
 
-            foreach (var error in result.Errors.DistinctBy(e => e.Description))
-            {
-                ModelState.AddModelError(string.Empty, error.Description);
-            }
-
-            return View(model);
+            await userManager.AddToRoleAsync(user, model.Role);
+            TempData["CreateUserSuccess"] = $"Brukeren {model.Email} ble opprettet.";
+            return RedirectToAction(nameof(CreateUser));
         }
 
 
@@ -278,17 +279,16 @@ namespace Prosjekt.Controllers
             }
 
             var result = await userManager.ResetPasswordAsync(user, code, model.Password);
-            if (result.Succeeded)
+            if (!result.Succeeded)
             {
-                return RedirectToAction(nameof(ResetPasswordConfirmation));
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                return View(model);
             }
 
-            foreach (var error in result.Errors.DistinctBy(e => e.Description))
-            {
-                ModelState.AddModelError(string.Empty, error.Description);
-            }
-
-            return View(model);
+            return RedirectToAction(nameof(ResetPasswordConfirmation));
         }
 
 

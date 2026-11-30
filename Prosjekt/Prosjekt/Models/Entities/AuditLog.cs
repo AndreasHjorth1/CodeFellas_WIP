@@ -10,6 +10,7 @@ namespace Prosjekt.Models.Entities
             = DateTimeOffset.UtcNow;
 
         [MaxLength(450)]
+        // UserId er valgfri fordi auditloggen også registrer hendelser som ikke er knyttet til en bestemt bruker.
         public string? UserId { get; init; }
 
         [Required]

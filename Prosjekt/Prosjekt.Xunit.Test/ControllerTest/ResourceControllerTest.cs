@@ -866,14 +866,15 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             var features = GetFeatures(result);
             Assert.Equal(2, features.Count);
 
-            var aggregat = features.Single(f => (string)f.Attributes["name"] == "Aggregat");
-            Assert.Equal(ResourceType.Tool, (ResourceType)aggregat.Attributes["category"]);
-            Assert.Equal(2, (int)aggregat.Attributes["quantity"]);
-            Assert.False((bool)aggregat.Attributes["availability"]);
+            var generator = features.Single(f => (string)f.Attributes["name"] == "Aggregat");
+            Assert.Equal(ResourceType.Tool, (ResourceType)generator.Attributes["category"]);
+            Assert.Equal(2, (int)generator.Attributes["quantity"]);
+            Assert.False((bool)generator.Attributes["availability"]);
 
-            var punkt = Assert.IsType<NtsPoint>(aggregat.Geometry);
-            Assert.Equal(58.1467, punkt.Y);
-            Assert.Equal(7.9956, punkt.X);
+            // X er lengdegrad, Y er breddegrad
+            var generatorPoint = Assert.IsType<NtsPoint>(generator.Geometry);
+            Assert.Equal(58.1467, generatorPoint.Y);
+            Assert.Equal(7.9956, generatorPoint.X);
         }
 
         [Fact]

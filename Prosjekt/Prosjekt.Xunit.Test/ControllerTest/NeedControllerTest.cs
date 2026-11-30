@@ -43,7 +43,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
         }
 
         [Fact]
-        public void Index_ReturnsViewWithOneEmptyNeed()
+        public void Index_ReturnsViewWithEmptyNeedList()
         {
             var repo = new FakeNeedRepository();
             var controller = new NeedController(repo, new FakeResourceRepository(), new FakeAllocationRepository(), new FakeNotificationRepository(), new FakeUserRepository());
@@ -52,7 +52,7 @@ namespace Prosjekt.Xunit.Test.ControllerTest
 
             var viewResult = Assert.IsType<ViewResult>(result);
             var model = Assert.IsType<NeedCreatorViewModel>(viewResult.Model);
-            Assert.Single(model.NeedList);
+            Assert.Empty(model.NeedList);
         }
 
         [Fact]

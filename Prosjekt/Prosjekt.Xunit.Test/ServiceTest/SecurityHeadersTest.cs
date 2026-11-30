@@ -18,7 +18,7 @@ namespace Prosjekt.Xunit.Test.ServiceTest
             return context;
         }
 
-        private static string HentScriptSrc(string policy) =>
+        private static string GetScriptSrc(string policy) =>
             policy.Split(';').Select(d => d.Trim()).Single(d => d.StartsWith("script-src"));
 
         [Theory]
@@ -26,11 +26,11 @@ namespace Prosjekt.Xunit.Test.ServiceTest
         [InlineData("X-Frame-Options", "DENY")]
         [InlineData("X-XSS-Protection", "1; mode=block")]
         [InlineData("Referrer-Policy", "strict-origin-when-cross-origin")]
-        public async Task UseSecurityHeaders_SetsHeader(string navn, string forventet)
+        public async Task UseSecurityHeaders_SetsHeader(string headerName, string expectedValue)
         {
             var context = await KjorPipeline();
 
-            Assert.Equal(forventet, context.Response.Headers[navn].ToString());
+            Assert.Equal(expectedValue, context.Response.Headers[headerName].ToString());
         }
 
         [Fact]
@@ -55,7 +55,7 @@ namespace Prosjekt.Xunit.Test.ServiceTest
         [Fact]
         public void ContentSecurityPolicy_ScriptSrcUsesNonceInsteadOfUnsafeInline()
         {
-            var scriptSrc = HentScriptSrc(SecurityHeaders.ContentSecurityPolicy("abc123"));
+            var scriptSrc = GetScriptSrc(SecurityHeaders.ContentSecurityPolicy("abc123"));
 
             Assert.Contains("'nonce-abc123'", scriptSrc);
             Assert.DoesNotContain("'unsafe-inline'", scriptSrc);
@@ -67,9 +67,9 @@ namespace Prosjekt.Xunit.Test.ServiceTest
         [InlineData("frame-ancestors 'none'")]
         [InlineData("base-uri 'self'")]
         [InlineData("form-action 'self'")]
-        public void ContentSecurityPolicy_ContainsDirective(string direktiv)
+        public void ContentSecurityPolicy_ContainsDirective(string directive)
         {
-            Assert.Contains(direktiv, SecurityHeaders.ContentSecurityPolicy("abc123"));
+            Assert.Contains(directive, SecurityHeaders.ContentSecurityPolicy("abc123"));
         }
     }
 }

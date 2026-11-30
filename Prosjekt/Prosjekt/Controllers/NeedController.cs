@@ -37,12 +37,7 @@ namespace Prosjekt.Controllers
         [HttpGet]
         public IActionResult Index()
         {
-            var model = new NeedCreatorViewModel
-            {
-                NeedList = new List<NeedViewModel> { new NeedViewModel() }
-            };
-
-            return View(model);
+            return View(new NeedCreatorViewModel());
         }
 
         /// <summary>
@@ -51,7 +46,12 @@ namespace Prosjekt.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(NeedCreatorViewModel model)
         {
-            model.NeedList ??= new List<NeedViewModel> { new NeedViewModel() };
+            if (model.NeedList is null)
+            {
+                model.NeedList = new List<NeedViewModel> { new() };
+                ModelState.AddModelError(nameof(model.NeedList), "Du må legge til minst ett behov.");
+                return View("Index", model);
+            }
 
             /// <summary>
             /// Radene sender ikke egen tidsfrist, bare den felles fristen.
@@ -301,9 +301,7 @@ namespace Prosjekt.Controllers
             var canSeePhone = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Coordinator);
             var needs = await _repo.GetAllAsync();
 
-            /// <summary>
-            /// Hvor mange ulike ressurser hvert behov har fått tildelt, til «Trenger handling» på oversikten
-            /// </summary>
+            // Count distinct resources assigned to each need for the overview's action indicator.
             var allocatedResourceCounts = (await _allocationRepo.GetAllAsync())
                 .GroupBy(a => a.NeedId)
                 .ToDictionary(g => g.Key, g => g.Select(a => a.ResourceId).Distinct().Count());
@@ -571,7 +569,7 @@ namespace Prosjekt.Controllers
         /// <summary>
         /// Sletter alle tildelingene til behovet, gjør ressursene ledige igjen og varsler eierne.
         /// </summary>
-        private async Task ReleaseAllocationsAsync(int needId, string tekst)
+        private async Task ReleaseAllocationsAsync(int needId, string notificationText)
         {
             var allocations = await _allocationRepo.GetByNeedAsync(needId);
             await _allocationRepo.DeleteByNeedAsync(needId);
@@ -583,7 +581,7 @@ namespace Prosjekt.Controllers
                 var resource = await _resourceRepo.GetByIdAsync(resourceId);
                 if (resource != null)
                 {
-                    await NotifyOwnerAsync(resource, tekst);
+                    await NotifyOwnerAsync(resource, notificationText);
                 }
             }
         }
@@ -609,7 +607,7 @@ namespace Prosjekt.Controllers
         /// <summary>
         /// Sender et varsel til den som eier ressursen. Gjør ingenting hvis ressursen ikke har en eier.
         /// </summary>
-        private async Task NotifyOwnerAsync(Resource resource, string tekst)
+        private async Task NotifyOwnerAsync(Resource resource, string notificationText)
         {
             if (string.IsNullOrEmpty(resource.UserId))
             {
@@ -619,7 +617,7 @@ namespace Prosjekt.Controllers
             await _notificationRepo.AddAsync(new Notification
             {
                 UserId = resource.UserId,
-                Message = $"«{resource.Name}» {tekst}"
+                Message = $"«{resource.Name}» {notificationText}"
             });
         }
     }

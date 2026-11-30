@@ -4,9 +4,36 @@ var mariadb = builder.AddMySql("mariadbcontainer")
                      .WithImage("mariadb", "latest")
                      .WithDataVolume();
 
-var Mapdb = mariadb.AddDatabase("Mapdb");
+/// <summary>
+/// Appen bruker en egen databasebruker i stedet for root.
+/// Passordet settes én gang med:
+/// dotnet user-secrets set "Parameters:db-app-passord" "<passord>" --project Prosjekt/Prosjekt.AppHost
+/// </summary>
+var appPassord = builder.AddParameter("db-app-passord", secret: true);
+var appPassordVerdi = builder.Configuration["Parameters:db-app-passord"]
+    ?? throw new InvalidOperationException(
+        "Mangler db-app-passord. Sett det med dotnet user-secrets (se kommentaren over).");
 
-var prosjekt = builder.AddDockerfile(
+/// <summary>
+/// Kjøres av Aspire som root hver gang databasen starter, så den er trygg å kjøre flere ganger.
+/// appbruker får bare lese og endre data i Mapdb, ikke lage eller slette tabeller.
+/// </summary>
+var Mapdb = mariadb.AddDatabase("Mapdb")
+    .WithCreationScript($"""
+          CREATE DATABASE IF NOT EXISTS `Mapdb`;
+          CREATE USER IF NOT EXISTS 'appbruker'@'%' IDENTIFIED BY '{appPassordVerdi}';
+          ALTER USER 'appbruker'@'%' IDENTIFIED BY '{appPassordVerdi}';
+          GRANT SELECT, INSERT, UPDATE, DELETE ON `Mapdb`.* TO 'appbruker'@'%';
+          """);
+
+/// <summary>
+/// Tilkoblingsstreng for appbruker. Appen bruker denne til alt vanlig arbeid.
+/// Root (Mapdb) brukes bare til migreringer ved oppstart.
+/// </summary>
+var MapdbApp = builder.AddConnectionString("MapdbApp", ReferenceExpression.Create(
+    $"Server={mariadb.Resource.Host};Port={mariadb.Resource.Port};User ID=appbruker;Password={appPassord};Database=Mapdb"));
+
+var webApp = builder.AddDockerfile(
     "Prosjekt",
     "..",
     "Prosjekt/Dockerfile")
@@ -14,6 +41,9 @@ var prosjekt = builder.AddDockerfile(
         port: 5027,
         targetPort: 8080)
     .WithReference(Mapdb)
+    .WithReference(MapdbApp)
+    // Wait until the database is ready, so the application user exists before connecting.
+    .WaitFor(Mapdb)
     .WithEnvironment("SeedDemoData", "true");
 
 /// <summary>
@@ -22,22 +52,22 @@ var prosjekt = builder.AddDockerfile(
 /// dotnet dev-certs https -ep "$HOME/.aspnet/https/prosjekt.pfx" -p "<passord>" --trust
 /// dotnet user-secrets set "Parameters:https-passord" "<passord>" --project Prosjekt/Prosjekt.AppHost
 /// </summary>
-var sertifikatMappe = builder.Configuration["Https:Sertifikatmappe"]
+var certificateDirectory = builder.Configuration["Https:Sertifikatmappe"]
     ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".aspnet", "https");
 
-if (File.Exists(Path.Combine(sertifikatMappe, "prosjekt.pfx")))
+if (File.Exists(Path.Combine(certificateDirectory, "prosjekt.pfx")))
 {
-    var sertifikatPassord = builder.AddParameter("https-passord", secret: true);
+    var certificatePassword = builder.AddParameter("https-passord", secret: true);
 
-    prosjekt
+    webApp
         .WithHttpsEndpoint(
             port: 5028,
             targetPort: 8443)
-        .WithBindMount(sertifikatMappe, "/https", isReadOnly: true)
+        .WithBindMount(certificateDirectory, "/https", isReadOnly: true)
         .WithEnvironment("ASPNETCORE_HTTPS_PORTS", "8443")
         .WithEnvironment("ASPNETCORE_HTTPS_PORT", "5028")
         .WithEnvironment("Kestrel__Certificates__Default__Path", "/https/prosjekt.pfx")
-        .WithEnvironment("Kestrel__Certificates__Default__Password", sertifikatPassord);
+        .WithEnvironment("Kestrel__Certificates__Default__Password", certificatePassword);
 }
 
 builder.Build().Run();
