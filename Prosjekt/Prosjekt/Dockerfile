@@ -26,7 +26,24 @@ RUN dotnet publish "./Prosjekt.csproj" -c $BUILD_CONFIGURATION -o /app/publish /
 
 # This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
 FROM base AS final
+
+# Rettighetene settes opp som root. Til slutt byttes det tilbake til app-brukeren ($APP_UID, brukeren «app»).
+USER root
 WORKDIR /app
 COPY --from=publish /app/publish .
+
+# Sikkerhet: app-brukeren skal bare kunne lese og kjøre appen, ikke endre eller bytte ut filer.
+# - /app og hjemmemappen /home/app eies av root. Gruppen «app» får lese og kjøre (5), ingen får skrive.
+# - Eneste mappe appen kan skrive til, er DataProtection-Keys. Der lagrer ASP.NET Core nøklene
+#   som krypterer innloggings-cookies og antiforgery-tokens. Bare app-brukeren har tilgang (700).
+RUN chown -R root:$APP_UID /app \
+    && chmod -R 550 /app \
+    && mkdir -p /home/app/.aspnet/DataProtection-Keys \
+    && chown root:$APP_UID /home/app /home/app/.aspnet \
+    && chmod 550 /home/app /home/app/.aspnet \
+    && chown $APP_UID:$APP_UID /home/app/.aspnet/DataProtection-Keys \
+    && chmod 700 /home/app/.aspnet/DataProtection-Keys
+
+USER $APP_UID
 ENTRYPOINT ["dotnet", "Prosjekt.dll"]
 
