@@ -33,9 +33,14 @@ builder.Services.AddControllersWithViews(options =>
         options.JsonSerializerOptions.Converters.Add(new GeoJsonConverterFactory()));
 
 /// <summary>
-/// Tilkoblingsstreng: Aspire sender den inn som ConnectionStrings:Mapdb
+/// Tilkoblingsstrenger fra Aspire:
+/// MapdbApp = appbruker, bare lese og endre data. Brukes av appen.
+/// Mapdb = root. Brukes bare til migreringer ved oppstart.
 /// </summary>
-var connectionString = builder.Configuration.GetConnectionString("Mapdb")
+var connectionString = builder.Configuration.GetConnectionString("MapdbApp")
+    ?? throw new InvalidOperationException(
+        "Mangler tilkoblingsstrengen 'MapdbApp'. Start appen via Prosjekt.AppHost.");
+var adminConnectionString = builder.Configuration.GetConnectionString("Mapdb")
     ?? throw new InvalidOperationException(
         "Mangler tilkoblingsstrengen 'Mapdb'. Start appen via Prosjekt.AppHost.");
 
@@ -115,8 +120,19 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     try
     {
+        /// <summary>
+        /// Migreringer trenger CREATE/ALTER/DROP, så de kjøres med root.
+        /// Seedingen under bruker appens vanlige DbContext (appbruker).
+        /// </summary>
+        var adminOptions = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseMySql(adminConnectionString, serverVersion)
+            .Options;
+        using (var adminDb = new ApplicationDbContext(adminOptions))
+        {
+            adminDb.Database.Migrate();
+        }
+
         var dbContext = services.GetRequiredService<ApplicationDbContext>();
-        dbContext.Database.Migrate();
 
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
         await IdentitySeeder.SeedRolesAsync(roleManager);
