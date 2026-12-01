@@ -871,7 +871,6 @@ namespace Prosjekt.Xunit.Test.ControllerTest
             Assert.Equal(2, (int)generator.Attributes["quantity"]);
             Assert.False((bool)generator.Attributes["availability"]);
 
-            // X er lengdegrad, Y er breddegrad
             var generatorPoint = Assert.IsType<NtsPoint>(generator.Geometry);
             Assert.Equal(58.1467, generatorPoint.Y);
             Assert.Equal(7.9956, generatorPoint.X);

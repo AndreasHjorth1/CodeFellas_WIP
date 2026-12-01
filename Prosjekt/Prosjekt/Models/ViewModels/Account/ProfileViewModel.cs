@@ -2,9 +2,6 @@
 
 namespace Prosjekt.Models.ViewModels.Account
 {
-    /// <summary>
-    /// Brukerens egen profilside. Navn og e-post vises bare, telefonnummeret kan endres.
-    /// </summary>
     public class ProfileViewModel
     {
         [Display(Name = "Navn")]

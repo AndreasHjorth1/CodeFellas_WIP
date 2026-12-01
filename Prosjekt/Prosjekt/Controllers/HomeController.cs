@@ -34,7 +34,7 @@ public class HomeController : Controller
         return View();
     }
 
-    public IActionResult PageNotFound() /// 404 side.
+    public IActionResult PageNotFound()
     {
         Response.StatusCode = 404;
         return View();

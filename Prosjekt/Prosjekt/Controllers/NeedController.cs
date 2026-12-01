@@ -40,9 +40,6 @@ namespace Prosjekt.Controllers
             return View(new NeedCreatorViewModel());
         }
 
-        /// <summary>
-        /// Oppretter alle behovene i listen. Posisjon, viktighet og frist er felles, og tomme rader hoppes over.
-        /// </summary>
         [HttpPost]
         public async Task<IActionResult> Create(NeedCreatorViewModel model)
         {
@@ -232,7 +229,7 @@ namespace Prosjekt.Controllers
                 return View(model);
             }
 
-            var blirLost =existingNeed.Status != EntryStatus.Resolved && model.Status == EntryStatus.Resolved;
+            var beingSolved = existingNeed.Status != EntryStatus.Resolved && model.Status == EntryStatus.Resolved;
 
             existingNeed.Name = model.Name;
             existingNeed.Description = model.Description;
@@ -248,10 +245,7 @@ namespace Prosjekt.Controllers
 
             await _repo.UpdateAsync(existingNeed);
 
-            /// <summary>
-            /// Samme som «Marker som løst»: ressursene leveres tilbake og eierne får beskjed
-            /// </summary>
-            if (blirLost)
+            if (beingSolved)
             {
                 await ReleaseAllocationsAsync(id, $"er levert tilbake. Behovet «{existingNeed.Name}» er løst.");
             }
@@ -262,9 +256,6 @@ namespace Prosjekt.Controllers
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
-            /// <summary>
-            /// Må hentes før sletting, ellers vet vi ikke hvilke ressurser som var tildelt
-            /// </summary>
             var need = await _repo.GetByIdAsync(id);
             var allocations = await _allocationRepo.GetByNeedAsync(id);
 
@@ -301,7 +292,9 @@ namespace Prosjekt.Controllers
             var canSeePhone = User.IsInRole(RoleNames.Admin) || User.IsInRole(RoleNames.Coordinator);
             var needs = await _repo.GetAllAsync();
 
-            // Count distinct resources assigned to each need for the overview's action indicator.
+            /// <summary>
+            /// Teller antall unike ressurser som er tildelt hvert behov.
+            /// </summary>
             var allocatedResourceCounts = (await _allocationRepo.GetAllAsync())
                 .GroupBy(a => a.NeedId)
                 .ToDictionary(g => g.Key, g => g.Select(a => a.ResourceId).Distinct().Count());
@@ -404,6 +397,7 @@ namespace Prosjekt.Controllers
         {
             var need = await _repo.GetByIdAsync(needId);
             var resource = await _resourceRepo.GetByIdAsync(resourceId);
+
             if (need == null || resource == null)
             {
                 return NotFound();
@@ -587,7 +581,7 @@ namespace Prosjekt.Controllers
         }
 
         /// <summary>
-        /// holder IsAvailable i takt med tildelingene.
+        /// Holder IsAvailable i takt med tildelingene.
         /// </summary>
         private async Task UpdateAvailabilityAsync(int resourceId)
         {

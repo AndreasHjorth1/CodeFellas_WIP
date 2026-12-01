@@ -24,7 +24,9 @@ namespace Prosjekt.Utils
         public static string Date(DateTime? utc) =>
             NorwegianTime.FromUtc(utc)?.ToString("dd.MM.yyyy HH:mm") ?? "";
 
-        /// BOM først, ellers viser ikke Excel æ, ø og å riktig
+        /// <summary>
+        /// BOM (Byte Order Mark) først, ellers viser ikke Excel æ, ø og å riktig
+        /// </summary>
         public static byte[] ToBytes(StringBuilder sb) =>
             Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
     }

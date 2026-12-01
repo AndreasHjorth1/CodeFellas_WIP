@@ -2,10 +2,6 @@
 
 namespace Prosjekt.Utils
 {
-    /// <summary>
-    /// Oversetter mellom behovskategorier og ressurskategorier.
-    /// Midlertidig løsning til de to listene eventuelt slås sammen.
-    /// </summary>
     public static class CategoryMatching
     {
         private static readonly Dictionary<NeedType, ResourceType[]> Map = new()

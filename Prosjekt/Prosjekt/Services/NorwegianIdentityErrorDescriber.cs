@@ -16,13 +16,8 @@ namespace Prosjekt.Services
         public override IdentityError LoginAlreadyAssociated() => Error(nameof(LoginAlreadyAssociated), "Denne innloggingen er allerede knyttet til en annen bruker.");
         public override IdentityError InvalidUserName(string? userName) => Error(nameof(InvalidUserName), "E-postadressen er ikke gyldig.");
         public override IdentityError InvalidEmail(string? email) => Error(nameof(InvalidEmail), "E-postadressen er ikke gyldig.");
-
-        /// <summary>
-        /// Brukernavnet er e-posten, så denne og DuplicateEmail har samme tekst. AccountController viser den bare én gang.
-        /// </summary>
         public override IdentityError DuplicateUserName(string userName) => Error(nameof(DuplicateUserName), "E-postadressen er allerede i bruk.");
         public override IdentityError DuplicateEmail(string email) => Error(nameof(DuplicateEmail), "E-postadressen er allerede i bruk.");
-
         public override IdentityError InvalidRoleName(string? role) => Error(nameof(InvalidRoleName), "Rollen er ugyldig.");
         public override IdentityError DuplicateRoleName(string role) => Error(nameof(DuplicateRoleName), "Rollen finnes allerede.");
         public override IdentityError UserAlreadyHasPassword() => Error(nameof(UserAlreadyHasPassword), "Brukeren har allerede et passord.");

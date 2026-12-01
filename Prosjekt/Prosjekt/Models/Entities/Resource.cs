@@ -14,9 +14,6 @@ namespace Prosjekt.Models.Entities
         [MaxLength(200)]
         public string Name { get; set; } = string.Empty;
 
-        /// <summary>
-        /// For kjøretøy står også skiltnummeret her, på formen [Reg.nr: ...].
-        /// </summary>
         [MaxLength(4000)]
         public string Description { get; set; } = string.Empty;
 
@@ -41,9 +38,6 @@ namespace Prosjekt.Models.Entities
 
         public DateTime AvailableTo { get; set; }
 
-        /// <summary>
-        /// Tilgjengelighetsperioden er over. Da kan ressursen ikke tildeles flere behov.
-        /// </summary>
         [NotMapped]
         public bool IsExpired => AvailableTo <= DateTime.UtcNow;
 
@@ -51,9 +45,6 @@ namespace Prosjekt.Models.Entities
 
         public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
 
-        /// <summary>
-        /// Eieren av ressursen. Blir null hvis brukeren slettes.
-        /// </summary>
         public string? UserId { get; init; }
     }
 }

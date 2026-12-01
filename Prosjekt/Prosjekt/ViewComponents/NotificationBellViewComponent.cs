@@ -4,9 +4,6 @@ using System.Security.Claims;
 
 namespace Prosjekt.ViewComponents
 {
-    /// <summary>
-    /// Bjella i navbaren med antall uleste varsler.
-    /// </summary>
     public class NotificationBellViewComponent : ViewComponent
     {
         private readonly INotificationRepository _repo;

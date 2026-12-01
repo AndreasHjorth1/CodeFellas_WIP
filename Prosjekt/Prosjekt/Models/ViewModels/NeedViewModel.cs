@@ -19,9 +19,6 @@ namespace Prosjekt.Models.ViewModels
         [RegularExpression(@"^ *\+?( *[0-9]){8,15} *$", ErrorMessage = "Telefonnummeret må være gyldig.")]
         public string Phone { get; init; } = string.Empty;
 
-        /// <summary>
-        /// Navnet på den som meldte behovet. Vises bare på oversikten, som er for admin og koordinator.
-        /// </summary>
         public string? ReportedBy { get; init; }
 
         [Display(Name = "Beskrivelse")]
@@ -47,11 +44,6 @@ namespace Prosjekt.Models.ViewModels
         [Display(Name = "Lengdegrad")]
         public double? Longitude { get; init; }
 
-        /// <summary>
-        /// La inn område for behovet.
-        /// Dette brukes til å tegne et polygon i kartet,
-        /// og kan brukes til å finne ressurser som ligger innenfor området.
-        /// </summary>
         public string? AreaGeoJson { get; init; }
 
         public double? AreaSquareMeters { get; init; }

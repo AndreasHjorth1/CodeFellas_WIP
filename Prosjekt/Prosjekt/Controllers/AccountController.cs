@@ -25,7 +25,6 @@ namespace Prosjekt.Controllers
             return View(new LoginViewModel { ReturnUrl = returnUrl });
         }
 
-
         [AllowAnonymous]
         [HttpGet]
         public IActionResult AccessDenied()
@@ -59,6 +58,7 @@ namespace Prosjekt.Controllers
                 model.Password,
                 model.RememberMe,
                 lockoutOnFailure: true);
+
             if (!result.Succeeded)
             {
                 ModelState.AddModelError(string.Empty, "Ugyldig e-post eller passord.");

@@ -6,9 +6,6 @@ using Prosjekt.Models.Entities;
 
 namespace Prosjekt.Controllers
 {
-    /// <summary>
-    /// Brukerens egen profilside. Viser kontaktinformasjon og lar brukeren endre telefonnummeret sitt.
-    /// </summary>
     [Authorize]
     public class ProfileController(UserManager<ApplicationUser> userManager) : Controller
     {
