@@ -1,239 +1,168 @@
-# Prosjekt Kartverket/Heimevernet
+# Totalforsvaret
 
-Prosjekt/løsning laget av gruppe 12, IS-202 Programmeringsprosjekt, UiA høsten 2026.
+Prosjekt laget av gruppe 12, IS-202 Programmeringsprosjekt, UiA høsten 2026.
 
-Webløsning for kriseberedskap i Totalforsvaret. Offentlige aktører registrerer behov, ressursleverandører (privatpersoner, bedrifter, frivillige) registrerer ressurser, og kriseledelsen matcher ressurser mot behov i kart og følger statusen til behovet er løst.
+## Gruppe 12
 
-### Gruppen består av:
-Emil Rode - emilro@uia.no,
-Andreas Hjorth - andreasnh@uia.no,
-Sigve Sørensen - sigves@uia.no,
-Leart Hasanaj - learth@uia.no,
-Aryan Sarvarsen - aryans@uia.no,
-Bjørn Tore Busk - bjorntb@uia.no
+| Kandidat | E-post | GitHub-brukernavn |
+|:---:|:---:|:---:|
+| Andreas Hjorth | [andreasnh@uia.no](mailto:andreasnh@uia.no) | [AndreasHjorth1](https://github.com/AndreasHjorth1) |
+| Leart Hasanaj | [learth@uia.no](mailto:learth@uia.no) | [Lehas23](https://github.com/Lehas23) |
+| Bjørn Tore Busk | [bjorntb@uia.no](mailto:bjorntb@uia.no) | [bj0rntore](https://github.com/bj0rntore) |
+| Aryan Sarvarsen | [aryans@uia.no](mailto:aryans@uia.no) | [4ryanS](https://github.com/4ryanS) |
+| Sigve Sørensen | [sigves@uia.no](mailto:sigves@uia.no) | [SigveSorensen](https://github.com/SigveSorensen) |
+| Emil Rode | [emilro@uia.no](mailto:emilro@uia.no) | [Em1lRode](https://github.com/Em1lRode) |
 
-**Innhold:** [Drift](#drift) · [Systemarkitektur](#systemarkitektur) · [Testing](#testing) · [Arbeidsflyt](#arbeidsflyt) · [Kjente begrensninger](#kjente-begrensninger) · [Bruk av KI](#bruk-av-ki)
+## Prosjektmål
 
----
+Målet med prosjektet er å utvikle en rask, pålitelig og brukervennlig webløsning for kriseberedskap i Totalforsvaret. Offentlige aktører registrerer behov, og ressursleverandører (privatpersoner, bedrifter og frivillige) registrerer ressursene de kan stille med. Koordinatorer og administratorer får oversikt over behov og ressurser i kart, matcher ressurser mot behov og følger statusen til behovet er løst.
 
-## Drift
+# Videre dokumentasjon, systemarkitektur og testing
 
-### Krav
-- .NET SDK 10
-- Docker Desktop (MariaDB kjører som container)
+# Se [wikien](https://github.com/AndreasHjorth1/CodeFellas_WIP/wiki).
 
-### Kjøre lokalt
-Fra rotmappa i repoet:
+## Installasjon og oppsett
+
+Stegene under er skrevet for Windows og testet på en maskin uten prosjektet fra før. Alle kommandoer skrives i **PowerShell**: trykk på Start-knappen, skriv `PowerShell` og trykk Enter.
+
+> [!CAUTION]
+> ### 0. Forutsetninger
+> - Du har internett (første oppstart laster ned Docker-images og NuGet-pakker)
+> - Port 5027 er ledig
+
+> [!CAUTION]
+> ### 1. Avhengigheter
+> - .NET SDK 10
+> - Docker Desktop
+> - Git
+>
+> **Start Docker Desktop** og vent til det står **Engine running** nederst til venstre i vinduet. Docker må kjøre hele tiden mens appen brukes.
+
+### 2. Last ned prosjektet
+
+Gå til mappen der du vil ha prosjektet, for eksempel Dokumenter:
 ```
-dotnet run --project Prosjekt/Prosjekt.AppHost
+cd $HOME\Documents
 ```
-
-Aspire-dashboardet åpnes i nettleseren og viser disse ressursene:
-
-| Ressurs | Hva | Adresse |
-|---|---|---|
-| `mariadbcontainer` | MariaDB-server, data i Docker-volum | Port tildeles av Aspire |
-| `Mapdb` | Databasen appen bruker | – |
-| `Prosjekt` | Webappen, bygget fra `Prosjekt/Prosjekt/Dockerfile` | http://localhost:5027 (https://localhost:5028 når sertifikat finnes) |
-
-### Ved oppstart
-Appen kjører `Database.Migrate()`, oppretter rollen `Admin`  og `Bruker`:
-For å få tilgang til databasen i docker desktop: Trykk på mariadb containeren, trykk på knappen "exe" og skriv in commandoen `mariadb -uroot -p"$MYSQL_ROOT_PASSWORD"`.
-
-| Bruker | Rolle |
-|---|---|
-| `admin@heimevernet.local` | `Admin` – offentlig aktør |
-| `user@heimevernet.local` | `Bruker` – ressursleverandør |
-
-Passord settes via **Glemt passord**. Appen sender ingen ekte e-post: `ConsoleEmailSender` skriver tilbakestillingslenken til loggen til `Prosjekt` i Aspire-dashboardet.
-
-### Konfigurasjon og hemmeligheter
-| Innstilling | Kilde |
-|---|---|
-| `ConnectionStrings:Mapdb` | Sendes inn av Aspire (`WithReference`). Appen stopper med feilmelding hvis den mangler |
-| Databasepassord | Generert av Aspire, lagret i user-secrets for `Prosjekt.AppHost` |
-| HTTPS-sertifikat (valgfritt) | `~/.aspnet/https/prosjekt.pfx`, passord i user-secrets (`Parameters:https-passord`). Se kommentar i `AppHost.cs` |
-| Design-time (`dotnet ef`) | `ApplicationDbContextFactory`: `ConnectionStrings__Mapdb`, ellers `localhost` uten passord |
-
-Ingen passord eller hemmeligheter ligger i repoet.
-
-### Database og migrasjoner
-Ny migrasjon (fra mappa `Prosjekt`):
+Last ned prosjektet og gå inn i mappen:
 ```
-dotnet ef migrations add <Navn> --project Prosjekt
+git clone https://github.com/AndreasHjorth1/CodeFellas_WIP.git
+cd CodeFellas_WIP
 ```
-Den kjøres automatisk ved neste oppstart.
+Alle kommandoene videre skal kjøres fra denne mappen (`CodeFellas_WIP`).
 
-**Nullstille databasen**, også når `mariadbcontainer` er *Unhealthy* med `Access denied for user 'root'` (volumet er laget med et eldre passord):
+### 3. Sett passord for databasen
+
+Appen bruker en egen databasebruker med begrensede rettigheter. Passordet til den må settes én gang per maskin. Du velger passordet selv. Bruk bare bokstaver og tall, ikke apostrof (`'`):
 ```
-docker volume ls --filter name=mariadbcontainer
-docker volume rm <navn>
+dotnet user-secrets set "Parameters:db-app-passord" "VelgEtPassord123" --project Prosjekt/Prosjekt.AppHost
 ```
+Det skal stå `Successfully saved Parameters:db-app-passord to the secret store.`
 
-### Logger og helse
-- Logger, status og sporing for alle ressurser vises i Aspire-dashboardet (via `Prosjekt.ServiceDefaults`).
-- I Development svarer webappen på `/health` og `/alive`.
-- Utenfor Development vises en generell feilside (`/Home/Error`), og HSTS og HTTPS-redirect er på.
+Passordet lagres bare på din maskin, aldri i prosjektet.
 
-### Kontinuerlig integrasjon
-`.github/workflows/build-test.yml` kjører på hver PR og push mot `main`: restore, bygg (Release), tester med kodedekning (coverlet, `.cshtml` utelatt), og publiserer testresultater og dekning som kommentar på PR-en.
+### 4. Start appen
 
----
 
-## Systemarkitektur
+> [!IMPORTANT]
+> <details>
+> <summary><b>Alternativ 1: Fra PowerShell (anbefalt)</b></summary>
+>
+> ```
+> dotnet run --project Prosjekt/Prosjekt.AppHost
+> ```
+> - **Første gang tar dette noen minutter**, fordi prosjektet bygges og databasen lastes ned.
+> - Får du spørsmål om å stole på et utviklersertifikat, trykk **Ja**.
+> - Når det er klart, står det `Dashboard: https://localhost:…/login?t=…` i PowerShell. Hold inne **Ctrl** og klikk på lenken for å åpne Aspire-dashboardet. Der ser du at `mariadbcontainer` og `Prosjekt` står som *Running*.
+> - **Åpne appen på http://localhost:5027**
+> - La PowerShell-vinduet stå åpent mens du bruker appen. Trykk **Ctrl + C** i vinduet for å stoppe appen.
+>
+> </details>
 
-Appen er laget i ASP.NET Core MVC (.NET 10) med Entity Framework Core og MariaDB, og startes via .NET Aspire.
+> [!IMPORTANT]
+> <details>
+> <summary><b>Alternativ 2: Fra Visual Studio</b></summary>
+>
+> - Gjør steg 1–3 først.
+> - Åpne filen `Prosjekt/Prosjekt.slnx` i Visual Studio 2022 eller nyere.
+> - Høyreklikk prosjektet `Prosjekt.AppHost` i Solution Explorer og velg **Set as Startup Project**.
+> - Trykk **F5**. Aspire-dashboardet åpnes i nettleseren.
+> - Åpne appen på http://localhost:5027
+>
+> </details>
 
-### Prosjekter i løsningen
+### 5. Logg inn
 
-| Prosjekt | Ansvar |
-|---|---|
-| `Prosjekt` | Selve webappen: kontrollere, views, modeller, datatilgang og tjenester |
-| `Prosjekt.AppHost` | Aspire-orkestrering. Starter MariaDB-containeren og appen (bygget fra `Dockerfile`), og sender tilkoblingsstrengen inn som `ConnectionStrings:Mapdb` |
-| `Prosjekt.ServiceDefaults` | Felles Aspire-oppsett: helsesjekker, logging og telemetri |
-| `Prosjekt.Xunit.Test` | Enhetstester for kontrollere, modeller, tjenester og repositorier (xUnit v3) |
+Ved første oppstart opprettes databasen, eksempeldata og tre testbrukere automatisk. Logg inn med en av dem for å se løsningen fra hver rolle:
 
-### Lagdeling
-
-```text
-Nettleser ──▶ Controller ──▶ Repository (interface) ──▶ ApplicationDbContext (EF Core) ──▶ MariaDB
-                  │
-                  └──▶ Views (Razor + Leaflet/JavaScript)
-```
-
-- **Kontrollere** tar imot forespørsler, validerer input og sjekker tilgang. De snakker aldri direkte med databasen.
-- **Repositorier** (`INeedRepository`, `IResourceRepository`, `IAllocationRepository`) skjuler EF Core bak et interface. Implementasjonen velges i `Program.cs` via `DataAccess:Provider`, og testene bruker egne fake-implementasjoner.
-- **ViewModels** skiller det skjemaene viser fra det som lagres. Kategorier og typer ligger som enums i viewmodellene og lagres som tekst i databasen.
-
-### Kontrollere
-
-| Kontroller | Tilgang | Ansvar |
-|---|---|---|
-| `HomeController` | Åpen. `Index` (kart) krever innlogging | Forside, kart, personvern, om oss, brukerinstruks, kriseinformasjon og feilside |
-| `NeedController` | Kun Admin. `GetInformation` er åpen for alle innloggede (telefonnummer skjules for andre enn Admin) | Opprette, redigere og slette behov med viktighet, frist, status og posisjon eller område i kart. Matching mot ressurser (`Match`), tildeling og fjerning av tildeling (`Allocate`/`Deallocate`), markere løst/uløst |
-| `ResourceController` | Innloggede brukere | Opprette, redigere og slette ressurser med kategori, undertype, antall, tidsrom og posisjon. Vanlige brukere ser og endrer bare egne ressurser, mens Admin ser alle. Eksport til CSV og JSON er kun for Admin |
-| `AccountController` | Åpen | Registrering, innlogging (lockout etter 10 feilforsøk), utlogging, tilgang nektet, glemt passord og tilbakestilling av passord |
-| `SettingsController` | — | Placeholder-side, ikke implementert ennå |
-
-### Roller og tilgang
-
-| | Offentlig aktør (`Admin`) | Ressursleverandør (`Bruker`) | Ikke innlogget |
+| Brukernavn | Passord | Rolle | Kommer til |
 |---|---|---|---|
-| Forside, om oss, personvern, brukerinstruks, kriseinformasjon | ✓ | ✓ | ✓ |
-| Kart med behov og ressurser | ✓ | ✓ (uten telefonnummer på behov, bare egne ressurser) | – |
-| Registrere og endre behov, matche, tildele | ✓ | – | – |
-| Registrere ressurser | ✓ | ✓ | – |
-| Se, endre, slette ressurser | Alle | Egne | – |
-| Eksport CSV/JSON | ✓ | – | – |
+| `admin@beredt.local` | `Demo2026!` | Administrator | Oversikt med kart, behov, ressurser, logg og «Opprett bruker» |
+| `koordinator@beredt.local` | `Demo2026!` | Koordinator | Som administrator, men uten «Opprett bruker» |
+| `user@beredt.local` | `Demo2026!` | Ressursleverandør | Mine ressurser |
 
-### Datamodell
+Nye ressursleverandører kan registrere seg selv via **Registrer**. Koordinatorer og administratorer opprettes av en administrator. Mer om roller og navigering står i [wikien](https://github.com/AndreasHjorth1/CodeFellas_WIP/wiki/Brukere-og-funksjonalitet).
 
-| Tabell | Innhold |
-|---|---|
-| `Needs` | Behov: navn, beskrivelse, kategori, telefon, viktighet (akutt/planlagt), frist, status, koordinater og eventuelt tegnet område (GeoJSON med areal og omkrets) |
-| `Resources` | Ressurser: navn, beskrivelse, kategori og undertype, antall, tilgjengelighet, tidsrom, koordinater og eier (`UserId`, fremmednøkkel til Identity-bruker) |
-| `Allocations` | Kobler et behov til en ressurs med et antall. Ledig antall på en ressurs regnes ut, det lagres ikke |
-| `AspNet*` | ASP.NET Core Identity: brukere, roller og innloggingsdata |
+> [!WARNING]
+> Testbrukerne og passordet er kun for utvikling og skal aldri brukes i produksjon.
 
-Koordinater lagres som en `Coordinates`-verdi (WGS84 / EPSG:4326), mappet til kolonnene `Latitude` og `Longitude`.
+### 6. Se inn i databasen (valgfritt)
 
-### Sentral logikk
+Se [Tilgang til databasen](https://github.com/AndreasHjorth1/CodeFellas_WIP/wiki/Konfigurasjon#tilgang-til-databasen) i wikien.
 
-- **Statusflyt:** Ny → Vurderes → Tildelt → Løst. `EntryStatusFlow` tillater bare ett steg om gangen, fremover eller tilbake. Regelen sjekkes på serveren i `NeedController.Edit`.
-- **Matching:** `CategoryMatching` oversetter behovstype til aktuelle ressurskategorier, for eksempel Snørydding → Kjøretøy og Verktøy. `Distance.InMeters` (Haversine) sorterer kandidatene etter avstand til behovet.
-- **Eierskap:** En ressurs får innlogget brukers `UserId` ved opprettelse.
-- **Tidssone:** `NorwegianTime` gir norsk tid uavhengig av om serveren kjører på Windows eller Linux.
+### Mulige problemer og løsninger
 
-### Kart
+**`dotnet`, `docker` eller `git` blir ikke funnet**
+- Programmet er ikke installert, eller PowerShell ble åpnet før installasjonen. Lukk PowerShell og åpne det på nytt.
 
-Kartene er laget med Leaflet og Leaflet.markercluster.
+**Feilmelding: «Mangler db-app-passord»**
+- Passordet fra steg 3 er ikke satt. Kjør kommandoen i steg 3 fra mappen `CodeFellas_WIP`, og start på nytt.
 
-- Klikker du i kartet, fylles koordinatene ut automatisk. Behov kan også ha et tegnet område.
-- Kartdata hentes som JSON fra `GetInformation`-endepunktene.
+**Feilmelding om at Docker ikke kjører, eller ingenting skjer etter «Connecting to AppHost»**
+- Start Docker Desktop og vent til det står **Engine running**. Start appen på nytt.
 
-| Ekstern tjeneste | Brukes til |
-|---|---|
-| OpenStreetMap | Standard bakgrunnskart |
-| Kartverket (cache.kartverket.no) | Topografisk bakgrunnskart |
-| Esri World Imagery | Flybilder (midlertidig, til Geonorge-tilgang er på plass) |
-| Nominatim (OpenStreetMap) | Adresse fra koordinater og stedssøk |
-| cdnjs | Leaflet.draw og Font Awesome |
+**`mariadbcontainer` er *Unhealthy*, eller loggen viser `Access denied for user`**
+- Databasen er laget med et gammelt passord. Stopp appen med Ctrl + C, slett databasen og start på nytt (eksempeldataene lages på nytt):
+  ```
+  docker volume ls --filter name=mariadbcontainer
+  ```
+  ```
+  docker volume rm <navnet fra kommandoen over>
+  ```
 
-### Sikkerhet
+**Siden http://localhost:5027 svarer ikke**
+- Vent til `Prosjekt` står som *Running* i dashboardet. Se loggen ved å klikke på `Prosjekt` i dashboardet.
+- Sjekk at ikke et annet program bruker port 5027.
 
-- **Identity:** ASP.NET Core Identity med roller. Tilgang styres med `[Authorize]` og `[Authorize(Roles = Admin)]` på kontroller- og action-nivå.
-- **CSRF:** Antiforgery-token valideres globalt på alle POST-forespørsler.
-- **Headere:** `SecurityHeaders` setter Content-Security-Policy, `X-Content-Type-Options`, `X-Frame-Options` og `Referrer-Policy`. Kestrel skjuler `Server`-headeren og begrenser forespørsler til 30 MB.
-- **HTTPS:** HTTPS-endepunkt med eget utviklersertifikat når sertifikatet finnes. Utenfor Development brukes HSTS og omdirigering til HTTPS.
-- **Hemmeligheter:** Tilkoblingsstreng og passord kommer bare fra Aspire og user-secrets, aldri fra git.
-- **E-post:** Appen sender ikke e-post ennå. `ConsoleEmailSender` skriver lenker for tilbakestilling av passord til loggen.
+**Passordet for testbrukerne virker ikke**
+- Bruk **Glemt passord** på innloggingssiden. Appen sender ingen ekte e-post. Lenken for nytt passord står i loggen til `Prosjekt` i Aspire-dashboardet.
 
----
-
-## Testing
-
-### Automatiske tester
-Kjøres fra mappa `Prosjekt` med `dotnet test`, og i CI på hver PR.
-
-| Testklasse | Testes | Antall |
-|---|---|---|
-| `NeedControllerTest` | Opprettelse og validering (koordinater, tomme navn, flere behov), redigering, statusflyt (hoppe over steg, ett steg tilbake), sletting, `GetInformation` per rolle (Admin ser telefon, vanlig bruker gjør ikke, ikke innlogget avvises) | 24 |
-| `ResourceControllerTest` | Opprettelse og validering, redigering, sletting, kjøretøy (reg.nr.) og klær (størrelse), eksport CSV/JSON (filtrering, sortering, semikolon i tekst) | 30 |
-| `NeedRepositoryTest`, `ResourceRepositoryTest` | CRUD mot SQLite i minnet | 16 |
-| `EntryStatusFlowTest` | Regler for statusflyt | 4 |
-| `SecurityHeadersTest` | At sikkerhetsheaderne settes på svarene | 2 |
-| `HomeControllerTest`, `InnstillingerControllerTest` | Visninger og feilside | 4 |
-| **Totalt** | | **132** |
-
-Controllertestene bruker falske repositories (`Fakes/`). Repository-testene bruker ekte EF Core mot SQLite, så spørringer og lagring testes ende til ende.
-
-### Resultater
-| Kjøring | Resultat |
-|---|---|
-| Siste CI-kjøring på `main` | **(fyll inn: antall grønne / totalt)** |
-| Kodedekning (`Prosjekt`, uten views) | **(fyll inn fra PR-kommentaren)** |
-
-### Manuelle testscenarier
-| # | Scenario | Forventet | Resultat |
-|---|---|---|---|
-| 1 | Start via AppHost på en ren maskin | Ingen passordspørsmål, alle ressurser grønne | Oppfylt |
-| 2 | Glemt passord for `admin@heimevernet.local` | Lenke i loggen, nytt passord virker | Oppfylt |
-| 3 | 10 feil passord på rad | Kontoen låses | Oppfylt |
-| 4 | Behov/ressurs med tomme eller ugyldige felt | Feilmelding, ingen krasj | Oppfylt |
-| 5 | Ressursleverandør registrerer ressurs | Vises i «Mine ressurser» og på kartet | Oppfylt |
-| 6 | Ressursleverandør prøver å endre en annens ressurs | Nektes | Oppfylt |
-| 7 | Admin registrerer behov med tegnet område | Område og areal vises i kartet | Oppfylt |
-| 8 | Matching for et transportbehov | Kjøretøy listes, nærmeste først | Oppfylt |
-| 9 | Statusendring Ny → Løst direkte | Avvises med feilmelding | Oppfylt |
-| 10 | Eksport CSV/JSON | Fil lastes ned, æøå og semikolon er riktige | Oppfylt |
-| 11 | Stopp og start Aspire | Data er fortsatt der | Oppfylt |
-| 12 | Ukjent URL | http://localhost:5027/Home/Innstillingerr | Oppfylt |
-
----
+### Kjøre testene
+Fra mappen `CodeFellas_WIP`:
+```
+cd Prosjekt
+dotnet test
+```
 
 ## Arbeidsflyt
-- Hver lager sin egen branch per endring: `Navn/hva-du-gjør`.
-- Pull request mot `main`, godkjent av minst én annen før merge. CI må være grønn.
-- Merge-konflikter i `Program.cs`: sammenlign alle `AddScoped`-registreringer på begge sider før du velger.
 
-## Kjente begrensninger
-- Ingen egen 404-side.
-- Ingen ekte e-postsending (lenker skrives til loggen).
-- Ingen tofaktorautentisering. Etter avtale med foreleser inngår det ikke i faget.
-- Innstillinger-siden er bare en placeholder.
-- Medisinbehov matches mot provisjon, siden det ikke finnes en egen kategori for medisinsk utstyr. Ressurskategorien Klær matches ikke av noen behovstype.
-- MariaDB-imaget er `latest` og bør låses til en versjon.
+### Brancher
+- Lag en egen branch for hver endring, med navnet ditt og hva du gjør: `Navn/hva-du-gjør`.
+  - Eksempel: `Andreas/ny-forside`
+- Lag en pull request mot `main`. Minst én annen på gruppen må godkjenne før merge, og CI må være grønn.
 
----
+### Commit-meldinger
+- Skriv kort og konkret hva som er endret, på norsk.
+  - Eksempel: «Appen bruker appbruker i stedet for root, root bare til migreringer»
 
-## Bruk av KI
+### Jobbe med brancher
+Unngå vanlig `git pull` når en `push` blir avvist fordi remote er foran din lokale branch. Det lager en ekstra merge-commit. Bruk i stedet:
+```
+git fetch
+git pull --rebase origin <branch-navn>
+```
 
-Vi har brukt KI som et hjelpemiddel gjennom programmeringsprosessen. KI har blant annet blitt brukt til å forklare kode og feilmeldinger, finne og rette feil, foreslå løsninger og hjelpe med implementering av funksjonalitet. KI har vært et støtteverktøy, mens vi selv har vurdert, tilpasset, bygget og testet løsningene i prosjektet.
-
-### Verktøy
-| Verktøy | Brukt til |
-|---|---|
-| Claude (Anthropic), Gemini (Google), Chat-GTP (OpenAI) | Kodegjennomgang, sikkerhetsgjennomgang, sammenligning med foreleserens repo, feilsøking, merge-konflikter, tester, dokumentasjon |
-| GitHub Copilot | Forslag i editoren, og Copilot coding agent på enkelte PR-er (commits fra `copilot-swe-agent[bot]`) |
-
-`.github/copilot-instructions.md` (fra foreleserens repo) styrer Copilot til å forklare og la oss forstå koden før den committes.
+> [!WARNING]
+> Ikke rebase commits som allerede er pushet, siden det endrer hashene og ødelegger for de andre.
+>
+> Ikke jobb med samme funksjon på flere brancher samtidig, da får dere merge-konflikter.
