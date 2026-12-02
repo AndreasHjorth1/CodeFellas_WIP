@@ -1,8 +1,8 @@
 # Totalforsvaret
 
-Prosjekt laget av gruppe 12, IS-202 Programmeringsprosjekt, UiA høsten 2026.
+Prosjekt laget av gruppe 15, IS-202 Programmeringsprosjekt, UiA høsten 2026.
 
-## Gruppe 12
+## Gruppe 15
 
 | Kandidat | E-post | GitHub-brukernavn |
 |:---:|:---:|:---:|
